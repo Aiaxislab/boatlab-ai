@@ -64,6 +64,13 @@ jobs:
           done
           npx wrangler r2 object put boatlab/admin/ml/model.json --file out/ml/model.json --content-type "application/json; charset=utf-8" --remote
 
+      - name: 直前モデルの計算が Python と Worker で同じか確かめる（変更の確認のときだけ）
+        if: github.event_name == 'pull_request'
+        run: |
+          python -c "import json,pathlib; p=pathlib.Path('out/ml/model.json'); m=json.loads(p.read_text()); print('直前モデル', json.dumps({k: v for k, v in (m.get('pre') or {}).items() if k in ('adopted', 'reason', 'data')}, ensure_ascii=False))"
+          python -m boatlab.parity out/ml/model.json out/ml/races > parity.json
+          node scripts/pre-parity.mjs parity.json
+
       - name: 試しにAI学習モデルでPDFを作る（変更の確認のときだけ）
         if: github.event_name == 'pull_request'
         run: |

@@ -57,7 +57,7 @@ def parse_program(text: str) -> dict:
 
 
 def parse_results(text: str) -> dict:
-    """競走成績。{場コード: {"races": [...]}}。各艇の着順・進入・ST・天候・風・波・払戻を持つ。"""
+    """競走成績。{場コード: {"races": [...]}}。各艇の着順・展示タイム・進入・ST・天候・風・波・払戻を持つ。"""
     venues = {}
     for jcd, lines in _blocks(text, "K"):
         races, cur = [], None
@@ -81,6 +81,7 @@ def parse_results(text: str) -> dict:
                     course=int(rest[3]) if len(rest) > 3 and rest[3].isdigit() else None,
                     st=_num(st.lstrip("FL")) if st and st[0] not in "FL" else None,
                     flying=st.startswith("F"),
+                    exh=_num(rest[2]) if len(rest) > 2 else None,  # 展示タイム
                 ))
                 continue
             pm = re.match(r"^\s+(３連単|３連複)\s+([\d-]+)\s+(\d+)", raw)

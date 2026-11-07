@@ -65,7 +65,7 @@ th.sorted::after{content:" ▼"}th.sorted.asc::after{content:" ▲"}
 </style>
 </head><body>
 <header><div class="in"><h1>管理者ダッシュボード</h1>
-  <nav class="boards" aria-label="ダッシュボードの切り替え"><span class="board on" aria-current="page">競艇（BoatLab AI）</span><a class="board" href="ai2/">BoatLab AI 2</a><span class="board off" title="準備中">オートレース（準備中）</span><a class="board" href="fx/">FX</a></nav>
+  <nav class="boards" aria-label="ダッシュボードの切り替え"><span class="board on" aria-current="page">競艇（BoatLab AI）</span><a class="board" href="ai2/">BoatLab AI 2</a><a class="board" href="pre/">直前情報</a><span class="board off" title="準備中">オートレース（準備中）</span><a class="board" href="fx/">FX</a></nav>
 </div></header>
 <main>
 
@@ -518,6 +518,35 @@ $("clear").onclick = async () => {
 
 // AI学習モデルの状態と、今の簡易モデルとの比べ方
 const W_NAMES = { nat: "全国勝率", nat2: "全国2連率", loc: "当地勝率（全国との差）", loc2: "当地2連率（全国との差）", loc_none: "当地初出走", motor: "モーター2連率", boat: "ボート2連率", age: "年齢", weight: "体重", A1: "級別A1", A2: "級別A2", B2: "級別B2", st: "今節の平均ST（遅いほど）", st_none: "今節初戦" };
+// 確率の補正（毎週の学習で、検証期間の「言った確率と実際」のずれから作る）
+function calibHtml(c, p) {
+  const info = c.calib;
+  if (!info) return "";
+  if (!info.used) return `<p class="muted">確率の補正：今週は使っていません（${esc(info.reason || "補正しても当てにならなかったため")}）。</p>`;
+  const cal = c.ml_cal ? c.ml_cal.bands : [];
+  return `<h3 style="font-size:14px;margin:14px 0 6px">確率の補正（使用中）</h3>
+    <p class="muted" style="margin-top:0">上の表のずれを使って、毎朝の予想と締切5分前の確率を補正しています。補正後は次のとおりです（検証期間）。</p>
+    <div class="scroll"><table style="min-width:0"><tr><th>買い目の的中確率（補正後）</th><th class="n">レース数</th><th class="n">予想した確率（平均）</th><th class="n">実際の的中率</th></tr>
+    ${cal.map((x) => `<tr class="${x.races < 10 ? "few" : ""}"><td>${x.band}%台</td><td class="n">${x.races.toLocaleString()}</td><td class="n">${p(x.said)}</td><td class="n">${p(x.hit)}</td></tr>`).join("")}
+    </table></div>`;
+}
+// 直前モデル（展示タイム・進入を足したモデル。締切5分前に使う）
+function preHtml(pre, p, ex) {
+  if (!pre) return "";
+  if (!pre.check) return `<h3 style="font-size:14px;margin:14px 0 6px">直前モデル</h3><p class="muted" style="margin-top:0">まだ学習できていません（${esc(pre.reason || "")}）。</p>`;
+  const a = pre.check.pre, b = pre.check.morning;
+  const row = (t, k, f) => `<tr><td>${t}</td><td class="n ${a[k] > b[k] ? "plus" : ""}">${f(a[k])}</td><td class="n">${f(b[k])}</td></tr>`;
+  const w = pre.main_weights || {};
+  return `<h3 style="font-size:14px;margin:14px 0 6px">直前モデル：${pre.adopted ? "採用中" : "不採用"}</h3>
+    <p class="muted" style="margin-top:0">朝の情報に展示タイムと進入コースを足して学習したモデルです（${pre.data.races.toLocaleString()}レース）。採用中は、締切5分前の確率（「直前情報」タブとBoatLab AI 2）に使います。検証期間 ${pre.check.races.toLocaleString()}レースでの比較：</p>
+    <div class="scroll"><table style="min-width:0"><tr><th>比べた項目</th><th class="n">直前モデル</th><th class="n">朝のモデル</th></tr>
+    ${row("実際の3連単に付けていた確率（平均的な値）", "tri_logp", ex)}
+    ${row("◎1着率", "honmei_win", p)}
+    ${row("買い目（6点）的中率", "buy_hit", p)}
+    ${row("回収率（6点を100円ずつ）", "buy_roi", p)}
+    </table></div>
+    ${"exh" in w ? `<p class="muted">重み：展示タイム ${w.exh.toFixed(3)}（マイナスほど「速い艇が強い」）${"moved" in w ? `、枠なりでない進入 ${w.moved.toFixed(3)}` : ""}</p>` : ""}`;
+}
 async function loadModel() {
   let m = null;
   try { m = await (await fetch("model", { cache: "no-store" })).json(); } catch (e) {}
@@ -548,6 +577,8 @@ async function loadModel() {
     <div class="scroll"><table style="min-width:0"><tr><th>買い目の的中確率</th><th class="n">レース数</th><th class="n">予想した確率（平均）</th><th class="n">実際の的中率</th></tr>
     ${a.bands.map((x) => `<tr class="${x.races < 10 ? "few" : ""}"><td>${x.band}%台</td><td class="n">${x.races.toLocaleString()}</td><td class="n">${p(x.said)}</td><td class="n">${p(x.hit)}</td></tr>`).join("")}
     </table></div>
+    ${calibHtml(c, p)}
+    ${preHtml(m.pre, p, ex)}
     <h3 style="font-size:14px;margin:14px 0 6px">学習した重み（主なもの）</h3>
     <p class="muted" style="margin-top:0">プラスはその値が平均より高い艇ほど強い、マイナスは弱いという意味です。ほかに、場ごとのコースの有利さと、風・波・潮での変わり方を学習しています。</p>
     <div class="scroll"><table style="min-width:0"><tr><th>項目</th><th class="n">重み</th></tr>

@@ -135,16 +135,22 @@ def venue_context(jcd: str, prog: dict, day: dt.date, history: dict, generated: 
             st = [x["st"] for x in b["runs_raw"] if x["st"] is not None]
             b["st_avg"] = mean(st) if st else None
             b["runs"] = _runs(b["runs_raw"], b["series"])
-        ai_scores = None
+        ai_scores, adjust = None, None
+        boats = sorted(race["boats"], key=lambda b: b["waku"])
+        env = ai_env(fc, td, yest, race["deadline"])
         if ai:
-            boats = sorted(race["boats"], key=lambda b: b["waku"])
-            feats = ml.boat_features(boats, jcd, [b["st_avg"] for b in boats], ai_env(fc, td, yest, race["deadline"]))
+            feats = ml.boat_features(boats, jcd, [b["st_avg"] for b in boats], env)
             by_waku = dict(zip([b["waku"] for b in boats], ml.scores(ai, feats)))
             ai_scores = [by_waku[b["waku"]] for b in race["boats"]]
-        pred = model.predict(race, lanes, runs, n_buy=n_buy, scores=ai_scores)
+            if ai.get("calib"):
+                adjust = lambda tri: ml.calibrate_dict(tri, ai["calib"])  # noqa: E731
+        pred = model.predict(race, lanes, runs, n_buy=n_buy, scores=ai_scores, adjust=adjust)
+        # 直前モデル（締切5分前に Worker が計算する）に渡す朝の情報。学習データ（train.py）の1行と同じ形
+        ai_row = dict(b=[[b[k] for k in ml.ROW_KEYS] for b in boats], st=[b["st_avg"] for b in boats], env=env,
+                      names=[b["name"] for b in boats])
         for b, (p1, p2, p3) in zip(race["boats"], pred["place"]):
             b.update(p1=_pct(p1), p2=_pct(p2), p3=_pct(p3))
-        race = dict(race, pred=pred, pop_pct=conditions.pop_at(fc, race["deadline"]),
+        race = dict(race, pred=pred, ai_row=ai_row, pop_pct=conditions.pop_at(fc, race["deadline"]),
                     tide=conditions.tide_at(td, race["deadline"]))
         race["why"] = _why(race, pred, lanes, v["name"])
         races.append(race)
@@ -152,7 +158,8 @@ def venue_context(jcd: str, prog: dict, day: dt.date, history: dict, generated: 
     if ai:
         model_note = (f"予測はAI学習モデル（過去{ai['data']['races']:,}レースの結果から重みを学習。{ai['trained_at'][:10]}更新）で、"
                       "勝率・当地勝率・モーター・ボート・級別・年齢・体重・今節のスタート・場ごとのコースの有利さに加え、"
-                      "気象庁予報の風と潮位表の潮を使って計算しています。")
+                      "気象庁予報の風と潮位表の潮を使って計算しています。"
+                      + ("確率は、過去の予想と実際の当たり具合のずれを使って補正しています。" if ai.get("calib") else ""))
     else:
         model_note = "予測は勝率・当地勝率・モーター・コース別1着率・今節のスタートから計算し、風・潮は使っていません。"
     return dict(date=day, weekday=WEEK[day.weekday()], generated=generated, n_buy=n_buy, model_note=model_note,

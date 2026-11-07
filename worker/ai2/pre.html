@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>直前情報｜管理者ダッシュボード</title>
+<style>
+:root{--ink:#14181b;--muted:#5d666c;--line:#d5dce3;--bg:#f5f7fa;--card:#fff;--accent:#0b5cad;--navy:#0a2550;--red:#c8102e;--good:#1d7f45;--soft:#e3eefa;--track:#e6ebf0;--warn:#d98a00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#e8edf2;--muted:#9aa6b1;--line:#2b3540;--bg:#0e141b;--card:#161e27;--accent:#5aa9f0;--navy:#cfe2ff;--red:#ff6b7d;--good:#4cc27e;--soft:#1b2a3c;--track:#243040;--warn:#f0b44c}}
+:root[data-theme="dark"]{--ink:#e8edf2;--muted:#9aa6b1;--line:#2b3540;--bg:#0e141b;--card:#161e27;--accent:#5aa9f0;--navy:#cfe2ff;--red:#ff6b7d;--good:#4cc27e;--soft:#1b2a3c;--track:#243040;--warn:#f0b44c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;line-height:1.6;font-size:14px}
+header{background:linear-gradient(115deg,#051a3d,#0a3378 45%,#0d56b3);color:#fff;padding:12px 16px 0}
+header .in,main{max-width:1100px;margin:0 auto}
+header h1{margin:0 0 8px;font-size:18px}
+.boards{display:flex;gap:4px;flex-wrap:wrap}
+.board{padding:6px 14px;border-radius:6px 6px 0 0;font-size:13px;background:rgba(255,255,255,.12);color:#b9cdea;text-decoration:none}
+a.board:hover{background:rgba(255,255,255,.22);color:#fff}
+.board.on{background:var(--bg);color:var(--navy);font-weight:700}
+.board.off{cursor:not-allowed}
+main{padding:16px}
+h2{font-size:17px;margin:26px 0 10px;color:var(--navy);border-left:4px solid var(--accent);padding-left:8px}
+h3{font-size:14px;margin:16px 0 8px}
+.muted{color:var(--muted);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{font-size:13px}
+input,select,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input[type=number]{width:90px}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+a{color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--accent);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--accent);padding:6px 14px}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px;background:var(--card);position:sticky;top:0}
+th.grp{text-align:center;background:var(--soft);color:var(--navy);font-weight:700}
+tr.total td{font-weight:700;border-top:2px solid var(--navy)}
+tr.sum td{background:var(--soft);font-size:12px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.plus{color:var(--good);font-weight:700}.minus{color:var(--red)}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:var(--soft);color:var(--navy)}
+.warn{color:var(--warn)}
+.note{background:var(--soft);border-radius:8px;padding:12px 14px;font-size:12px;margin-top:16px}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.venues{display:flex;flex-wrap:wrap;gap:6px}
+.venues button{border-radius:16px;padding:5px 12px}
+.venues button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.venues button .cnt{font-size:11px;opacity:.8;margin-left:4px}
+.race{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.race .hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;padding:10px 12px;border-bottom:1px solid var(--line)}
+.race .hd b{font-size:16px;color:var(--navy)}
+.race .bd{padding:4px 0 8px;overflow-x:auto}
+.race.latest{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.waku{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;border:1px solid #888}
+.w1{background:#fff;color:#000}.w2{background:#000;color:#fff}.w3{background:#e60012;color:#fff}.w4{background:#0068b7;color:#fff}.w5{background:#fff100;color:#000}.w6{background:#00a73c;color:#fff}
+.best{color:var(--good);font-weight:700}
+.up{color:var(--good)}.down{color:var(--red)}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:6px}
+.next{background:var(--soft);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.race table.top{width:auto;min-width:340px}
+.sub{padding:6px 12px 0;font-size:12px;color:var(--muted)}
+</style>
+</head><body>
+<header><div class="in"><h1>管理者ダッシュボード</h1>
+  <nav class="boards" aria-label="ダッシュボードの切り替え"><a class="board" href="../">競艇（BoatLab AI）</a><a class="board" href="../ai2/">BoatLab AI 2</a><span class="board on" aria-current="page">直前情報</span><span class="board off" title="準備中">オートレース（準備中）</span><a class="board" href="../fx/">FX</a></nav>
+</div></header>
+<main>
+
+<div class="panel">
+  <p style="margin:0 0 6px"><b>直前情報</b>：締切5分前に公式の直前情報（展示タイム・スタート展示の進入とST・風・波）を読み、AIの予想を出し直します。朝の予想からどう変わったかも並べます。</p>
+  <p class="muted" id="status" style="margin:0">読み込み中…</p>
+</div>
+
+<div class="row" style="margin:16px 0 10px">
+  <label for="date">日付</label><input type="date" id="date">
+  <span class="muted" id="count"></span>
+</div>
+<div class="venues" id="venues" role="group" aria-label="会場"></div>
+
+<h2 id="title">レース</h2>
+<div id="races"></div>
+
+<div class="note">
+  新しいレースが上、その日の最初のレースがいちばん下です。今日を表示しているときは1分ごとに自動で更新します。<br>
+  「直前AI」は展示タイムと進入を入れて学び直したモデルです。毎週の学習で、朝のモデルより当たると確かめられたときだけ使います（まだ使えないときは朝のAIの確率をそのまま出します）。<br>
+  展示タイムは速い（小さい）ほど良く、いちばん速い艇を緑にしています。展示STのマイナスはフライングです。確率は計算値で、的中を保証しません。
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = (v, d = 1) => (v == null || !isFinite(v) ? "－" : `${(v * 100).toFixed(d)}%`);
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let DATA = null, VENUE = store.get("pre-venue");
+
+function stTxt(v) { return v == null ? "－" : v < 0 ? `F${Math.abs(v).toFixed(2).replace(/^0/, "")}` : v.toFixed(2).replace(/^0/, ""); }
+
+function raceCard(r, latest) {
+  const b = r.before || {};
+  const names = r.names || [];
+  const exh = b.exh || [];
+  const best = Math.min(...exh.filter((x) => x != null));
+  const order = [0, 1, 2, 3, 4, 5].sort((x, y) => (r.now.win[y] - r.now.win[x]));
+  const rank = Object.fromEntries(order.map((i, k) => [i, k]));
+  const weather = [b.wind != null ? `風 ${b.wind}m` : "", b.wave != null ? `波 ${b.wave}cm` : ""].filter(Boolean).join("・");
+  const changed = r.src !== "朝のAI";
+  let rows = "";
+  for (let i = 0; i < 6; i++) {
+    const m = r.morning.win[i], n = r.now.win[i], dlt = n - m;
+    const arrow = !changed || Math.abs(dlt) < 0.005 ? "" : dlt > 0 ? `<span class="up">▲${(dlt * 100).toFixed(1)}</span>` : `<span class="down">▼${(-dlt * 100).toFixed(1)}</span>`;
+    rows += `<tr><td><span class="waku w${i + 1}">${i + 1}</span></td><td>${esc(names[i] || "")}${rank[i] === 0 ? ' <span class="chip">本命</span>' : ""}</td>
+      <td class="n">${b.course ? `${b.course[i]}コース` : "－"}</td>
+      <td class="n ${exh[i] === best ? "best" : ""}">${exh[i] != null ? exh[i].toFixed(2) : "－"}</td>
+      <td class="n">${stTxt((b.st || [])[i])}</td>
+      <td class="n"><span class="bar" style="width:${Math.round(n * 80)}px"></span><b>${pct(n)}</b></td>
+      <td class="n">${changed ? `${pct(m)} ${arrow}` : "－"}</td>
+      <td class="n">${pct(r.now.top3[i])}</td></tr>`;
+  }
+  const top = r.top.map(([c, p, o]) => `<tr><td><b>${esc(c)}</b></td><td class="n">${pct(p)}</td><td class="n">${o ? `${o}倍` : "－"}</td><td class="n">${o ? (p * o).toFixed(2) : "－"}</td></tr>`).join("");
+  return `<div class="race${latest ? " latest" : ""}">
+    <div class="hd"><b>${r.n}R</b><span>${esc(r.dl)}締切</span><span class="muted">判定 ${esc(r.at)}</span>
+      <span class="chip">${esc(r.src)}</span>${weather ? `<span class="muted">${esc(weather)}</span>` : ""}
+      ${r.before && r.before.ok ? "" : '<span class="warn">直前情報を読み取れませんでした（朝の確率のまま）</span>'}</div>
+    <div class="bd"><table><tr><th>枠</th><th>選手</th><th class="n">進入</th><th class="n">展示タイム</th><th class="n">展示ST</th><th class="n">1着確率（直前）</th><th class="n">朝の1着確率</th><th class="n">3着以内</th></tr>${rows}</table>
+    <div class="sub">3連単の上位6点（合計の的中確率 ${pct(r.buy_prob)}）。期待値＝確率×締切5分前のオッズ</div>
+    <table class="top"><tr><th>組番</th><th class="n">確率</th><th class="n">オッズ</th><th class="n">期待値</th></tr>${top}</table></div>
+  </div>`;
+}
+
+function render() {
+  if (!DATA) return;
+  const counts = {};
+  for (const r of DATA.races) counts[r.j] = (counts[r.j] || 0) + 1;
+  if (!DATA.venues.some((v) => v.jcd === VENUE)) {
+    // 前に選んだ会場が無ければ、いちばん最近判定した会場
+    const last = [...DATA.races].sort((a, b) => (a.at < b.at ? 1 : -1))[0];
+    VENUE = last ? last.j : DATA.venues[0] && DATA.venues[0].jcd;
+  }
+  $("venues").innerHTML = DATA.venues.map((v) => `<button data-j="${v.jcd}" class="${v.jcd === VENUE ? "on" : ""}" aria-pressed="${v.jcd === VENUE}">${esc(v.venue)}<span class="cnt">${counts[v.jcd] || 0}</span></button>`).join("")
+    || `<span class="muted">この日の記録はありません</span>`;
+  const venue = DATA.venues.find((v) => v.jcd === VENUE);
+  $("title").textContent = venue ? `${venue.venue}のレース` : "レース";
+  const races = DATA.races.filter((r) => r.j === VENUE).sort((a, b) => (a.dl < b.dl ? 1 : a.dl > b.dl ? -1 : b.n - a.n));
+  const next = DATA.upcoming.filter((r) => r.jcd === VENUE).sort((a, b) => (a.deadline < b.deadline ? -1 : 1))[0];
+  let html = next ? `<div class="next">次は <b>${next.no}R</b>（${esc(next.deadline)}締切）。締切5分前になるとここに出ます。</div>` : "";
+  html += races.map((r, i) => raceCard(r, i === 0 && DATA.date === DATA.today)).join("");
+  if (!races.length && !next) html = `<div class="empty">この会場の直前情報はまだありません。</div>`;
+  else if (!races.length) html += `<div class="empty">まだ判定したレースはありません。</div>`;
+  $("races").innerHTML = html;
+  $("count").textContent = `${DATA.races.length}レース記録${DATA.date === DATA.today ? `・残り${DATA.upcoming.length}レース` : ""}`;
+}
+
+async function load() {
+  const d = $("date").value;
+  try {
+    DATA = await (await fetch(`data${d ? `?date=${d}` : ""}`, { cache: "no-store" })).json();
+    if (!$("date").value) $("date").value = DATA.today;
+    $("date").max = DATA.today;
+    $("status").textContent = DATA.model ? `直前モデル：${DATA.model}（採用中）` : "直前モデル：まだ使えません（毎週の学習で朝のモデルより当たると確かめられたら自動で使います）。今は朝のAIの確率に直前情報を並べて出します。";
+    render();
+  } catch {
+    $("status").textContent = "読み込めませんでした";
+  }
+}
+
+$("venues").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  VENUE = b.dataset.j;
+  store.set("pre-venue", VENUE);
+  render();
+};
+$("date").onchange = load;
+load();
+setInterval(() => { if (!DATA || $("date").value === DATA.today) load(); }, 60e3);
+</script>
+</body></html>

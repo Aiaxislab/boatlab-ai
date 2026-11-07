@@ -174,7 +174,9 @@ def main() -> None:
     _save(OUT / "data" / "today.json", today_json)
     _save(OUT / "data" / "archive.json", archive)
     _save(OUT / "admin" / "picks.json", dict(date=today.isoformat(), generated=generated, model=model_name, races=picks))
-    n = ai2.export(OUT / "admin" / "ai2", today.isoformat(), generated, model_name, ai2_venues)
+    pre = ml.load_pre(OUT / "admin" / "ml" / "model.json")
+    print(f"直前モデル: {'直前AI ' + pre['trained_at'][:10] if pre else 'なし（締切5分前も朝の確率を使う）'}")
+    n = ai2.export(OUT / "admin" / "ai2", today.isoformat(), generated, model_name, ai2_venues, pre=pre)
     print(f"BoatLab AI 2 用の確率を {n}レース分 書き出しました")
     print(f"{today}: {len(listing)}場のPDFを作成しました")
 
