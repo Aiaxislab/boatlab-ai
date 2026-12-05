@@ -6,12 +6,18 @@
 //    （終わったレースのオッズや候補は残さない。残すのは log.csv の記録だけ）
 //    2時間たっても結果が取れなければ「結果」を空欄で記録し、翌朝の処理が公式の成績ファイルで埋める
 // 記録は判定した時点のしきい値・オッズで残すので、あとでしきい値を変えても過去の予実は変わらない。
+// 4) 締切5分前には直前情報（展示タイム・スタート展示・風・波）も読み、直前モデル（pre.js）が採用されていれば
+//    確率を計算し直してから選ぶ。オッズ全部・直前情報・使った確率は admin/pre/{日付}.jsonl に1レース1行でずっと残す
+//    （あとで「オッズに対して割安だったか」を学ぶための材料。ダッシュボードの「直前情報」タブもここから出す）
 
 import PAGE from "./ai2.html";
+import PRE_PAGE from "./pre.html";
 import { sendMail } from "../mail.js";
+import { parseBefore, placeProbs, preTri, trioFromTri } from "./pre.js";
 
 export const AI2_CRON = "* 23,0-14 * * *"; // 日本時間 8:00〜23:59 の1分おき（wrangler.toml と同じ文字列にする）
 const KEY = (name) => `admin/ai2/${name}`;
+const PRE_LOG = (date) => `admin/pre/${date}.jsonl`;
 const LIVE = KEY("live.json"), LOG = KEY("log.csv"), SETTINGS = KEY("settings.json");
 const LOG_COLUMNS = ["日付", "場コード", "会場", "レース", "締切", "式別", "組番", "AI確率", "オッズ（5分前）",
   "期待値", "しきい値", "判定時刻", "結果", "的中", "払戻"]; // boatlab/ai2.py の LOG_COLUMNS と同じ
@@ -141,23 +147,72 @@ export function summary(picks) {
   return out;
 }
 
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
+const r5 = (x) => Math.round(x * 1e5) / 1e5;
+
+// 直前モデルで確率を計算し直す。使えないとき（モデル未採用・直前情報が読めない）は朝の確率のまま
+function usedProbs(pre, race, probs, before) {
+  if (pre && pre.adopted && probs.row && before && before.ok) {
+    try {
+      const tri = preTri(pre, race.jcd, probs.row, before);
+      if (tri.every(Number.isFinite)) return { tri, trio: trioFromTri(tri, TRI_ORDER, TRIO_ORDER), src: pre.name || "直前AI" };
+    } catch (e) {
+      console.log("pre", e.message);
+    }
+  }
+  return { tri: probs.tri, trio: probs.trio, src: "朝のAI" };
+}
+
+// 「直前情報」タブと、あとの分析用の1行（オッズは全部、確率は使ったもの）
+function preRecord(base, probs, before, used, tri, trio, model) {
+  const morning = placeProbs(probs.tri, TRI_ORDER);
+  const now = used.src === "朝のAI" ? morning : placeProbs(used.tri, TRI_ORDER);
+  const top = TRI_ORDER.map((c, i) => [c, used.tri[i], tri[c] || null]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return {
+    d: base.date, j: base.jcd, venue: base.venue, n: base.no, dl: base.deadline, at: base.judged_at,
+    src: used.src, model, names: probs.row ? probs.row.names : null, before,
+    morning: { win: morning.win.map(r4), top3: morning.top3.map(r4) },
+    now: { win: now.win.map(r4), top3: now.top3.map(r4) },
+    top: top.map(([c, p, o]) => [c, r4(p), o]), buy_prob: r4(top.reduce((a, x) => a + x[1], 0)),
+    odds: { tri: TRI_ORDER.map((c) => tri[c] || 0), trio: TRIO_ORDER.map((c) => trio[c] || 0) },
+    p: { tri: used.tri.map(r5), trio: used.trio.map(r5) },
+  };
+}
+
 async function judge(env, race, date, ev, probsCache, now) {
   const base = { date, jcd: race.jcd, venue: race.venue, no: race.no, deadline: race.deadline, judged_at: jstHm(now), ev, picks: [] };
   try {
     if (!probsCache[race.jcd]) probsCache[race.jcd] = await readJson(env, KEY(`probs/${race.jcd}.json`));
+    if (!("pre" in probsCache)) probsCache.pre = await readJson(env, KEY("pre_model.json")).catch(() => null);
     const pv = probsCache[race.jcd];
     const probs = pv && pv.date === date && pv.races.find((r) => r.no === race.no);
     if (!probs) return { ...base, note: "AIの確率がありません" };
     const q = `?rno=${race.no}&jcd=${race.jcd}&hd=${date.replace(/-/g, "")}`;
-    const [t, f] = await Promise.all([fetchText(`${BASE}/odds3t${q}`), fetchText(`${BASE}/odds3f${q}`)]);
+    const [t, f, b] = await Promise.all([
+      fetchText(`${BASE}/odds3t${q}`), fetchText(`${BASE}/odds3f${q}`),
+      fetchText(`${BASE}/beforeinfo${q}`).catch(() => ""),
+    ]);
     const tri = parseOdds(t, false), trio = parseOdds(f, true);
     if (tri.cancelled || trio.cancelled) return { ...base, note: "レース中止" };
+    let before = null;
+    try { before = b ? parseBefore(b) : null; } catch (e) { console.log("beforeinfo", e.message); }
+    const pre = probsCache.pre && probsCache.pre.date === date ? probsCache.pre : null;
+    const used = usedProbs(pre, race, probs, before);
+    const out = { ...base, src: used.src, record: preRecord(base, probs, before, used, tri.odds, trio.odds, pv.model) };
     const n = Object.keys(tri.odds).length;
-    if (n < 60) return { ...base, note: `オッズを読み取れませんでした（3連単 ${n}通り）` };
-    return { ...base, picks: choose(probs, tri.odds, trio.odds, ev) };
+    if (n < 60) return { ...out, note: `オッズを読み取れませんでした（3連単 ${n}通り）` };
+    return { ...out, picks: choose(used, tri.odds, trio.odds, ev) };
   } catch (e) {
     return { ...base, note: `オッズを取れませんでした（${e.message}）` };
   }
+}
+
+// 判定した1行ずつを、その日のファイルの後ろに足す（JSONとして読み直さないので軽い）
+async function appendPre(env, date, records) {
+  if (!records.length) return;
+  const obj = await env.BUCKET.get(PRE_LOG(date));
+  const text = obj ? await obj.text() : "";
+  await env.BUCKET.put(PRE_LOG(date), text + records.map((r) => JSON.stringify(r) + "\n").join(""), { httpMetadata: { contentType: "application/x-ndjson; charset=utf-8" } });
 }
 
 function logRows(race, result) {
@@ -241,13 +296,15 @@ export async function ai2Scheduled(event, env) {
     }).slice(0, JUDGE_PER_RUN);
     if (due.length) {
       const { ev, auto } = await ai2Settings(env);
-      const cache = {};
+      const cache = {}, records = [];
       for (const r of due) {
-        const j = await judge(env, r, today, ev, cache, now);
+        const { record, ...j } = await judge(env, r, today, ev, cache, now);
+        if (record) records.push(record);
         live.races[keyOf(r)] = j;
         out.judged.push(`${keyOf(r)}:${j.picks.length}${j.note ? `(${j.note})` : ""}`);
         changed = true;
       }
+      try { await appendPre(env, today, records); } catch (e) { out.preError = e.message; }
       const fresh = due.map((r) => live.races[keyOf(r)]).filter((r) => r.picks.length);
       if (auto && fresh.length) {
         try {
@@ -346,4 +403,40 @@ export async function handleAi2Admin(request, env, url, sub, PRIVATE) {
     }
   }
   return NOT_FOUND();
+}
+
+// ---- 管理者ダッシュボードの「直前情報」タブ（/<ADMIN_PATH>/pre/）。締切5分前に読んだ直前情報と、そのときの予想 ----
+export async function handlePreAdmin(request, env, url, sub, PRIVATE) {
+  const asJson = (body) => new Response(JSON.stringify(body), { headers: { ...PRIVATE, "content-type": "application/json; charset=utf-8" } });
+  if (sub === "/pre" && request.method === "GET") return Response.redirect(`${url.origin}${url.pathname}/`, 302);
+  if (sub === "/pre/" && request.method === "GET") {
+    return new Response(PRE_PAGE, { headers: { ...PRIVATE, "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" } });
+  }
+  if (sub === "/pre/data" && request.method === "GET") {
+    const today = jstDate();
+    const q = url.searchParams.get("date") || "";
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : today;
+    const obj = await env.BUCKET.get(PRE_LOG(date));
+    const races = [];
+    for (const line of (obj ? await obj.text() : "").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const { odds, p, ...r } = JSON.parse(line); // 大きい配列は画面では使わないので外す
+        races.push(r);
+      } catch { /* 書きかけの行は飛ばす */ }
+    }
+    const sched = date === today ? await readJson(env, KEY("schedule.json")) : null;
+    const done = new Set(races.map((r) => `${r.j}-${r.n}`));
+    const upcoming = sched && sched.date === today ? sched.races.filter((r) => !done.has(keyOf(r))) : [];
+    const venues = new Map();
+    for (const r of upcoming) venues.set(r.jcd, r.venue);
+    for (const r of races) venues.set(r.j, r.venue);
+    const pre = await readJson(env, KEY("pre_model.json")).catch(() => null);
+    return asJson({
+      date, today, races, upcoming,
+      venues: [...venues].map(([jcd, venue]) => ({ jcd, venue })).sort((a, b) => (a.jcd < b.jcd ? -1 : 1)),
+      model: pre && pre.adopted ? pre.name : null,
+    });
+  }
+  return new Response("ページが見つかりません", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
 }

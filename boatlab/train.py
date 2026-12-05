@@ -23,6 +23,7 @@ from .venues import NATIONAL_LANE_WIN, VENUES
 JST = dt.timezone(dt.timedelta(hours=9))
 HOLDOUT_DAYS = 60
 SERIES_LOOKBACK = 7  # 今節のスタートを出すのに、何日前までの成績を見るか
+DATA_VERSION = 2  # 2: 展示タイム（x）と進入（c）つき。1 の月は upgrade_rows で足す
 
 
 def _month_range(ym: str) -> tuple[dt.date, dt.date]:
@@ -87,7 +88,24 @@ def build_day(day: dt.date, cache: dict, tides: dict) -> list[dict]:
                 b=[[b["waku"], b["cls"], b["nat_win"], b["nat_2r"], b["loc_win"], b["loc_2r"],
                     b["motor_2r"], b["boat_2r"], b["age"], b["weight"]] for b in boats],
                 pay=r["payout"].get("tri", {}).get("yen"),
+                **_live(r),
             ))
+    return rows
+
+
+def _live(result_race: dict) -> dict:
+    """直前モデル用：枠番順の展示タイム（x）と実際の進入コース（c）。"""
+    by = {b["waku"]: b for b in result_race["boats"]}
+    return dict(x=[by.get(w, {}).get("exh") for w in range(1, 7)], c=[by.get(w, {}).get("course") for w in range(1, 7)])
+
+
+def upgrade_rows(rows: list[dict], cache: dict) -> list[dict]:
+    """前の形式（version 1）の学習データに、展示タイムと進入を足す。競走成績だけ読み直すので、作り直すより速い。"""
+    for r in rows:
+        day = dt.date.fromisoformat(r["d"])
+        race = next((x for x in _results(day, cache).get(r["j"], {}).get("races", []) if x["no"] == r["n"]), None)
+        if race:
+            r.update(_live(race))
     return rows
 
 
@@ -105,7 +123,7 @@ def build_month(ym: str, upto: dt.date, cache: dict, tides: dict) -> tuple[dict,
         for k in [k for k in cache if k < day - dt.timedelta(days=SERIES_LOOKBACK + 1)]:
             del cache[k]
     print(f"{ym}: {days}日・{len(rows)}レース")
-    return dict(month=ym, upto=last.isoformat(), races=len(rows), version=1), rows
+    return dict(month=ym, upto=last.isoformat(), races=len(rows), version=DATA_VERSION), rows
 
 
 def month_keys(today: dt.date, months: int) -> list[str]:
@@ -132,7 +150,7 @@ def ensure_data(base: Path, months: int, today: dt.date, budget_min: float) -> t
         meta, got = ml.read_rows(path) if path.exists() else ({}, [])
         _, month_last = _month_range(key)
         want = min(month_last, upto).isoformat()
-        if meta.get("version") != 1 or meta.get("upto", "") < want:
+        if meta.get("version") not in (1, DATA_VERSION) or meta.get("upto", "") < want:
             if time.time() - start > budget_min * 60:
                 skipped.append(key)
                 rows += got  # 途中までの月はあるだけ使う
@@ -141,6 +159,13 @@ def ensure_data(base: Path, months: int, today: dt.date, budget_min: float) -> t
             meta, got = build_month(key, upto, cache, tides)
             ml.write_rows(path, meta, got)
             changed.append(key)
+        elif meta.get("version") == 1 and time.time() - start <= budget_min * 60:
+            cache.clear()
+            got = upgrade_rows(got, cache)
+            meta = dict(meta, version=DATA_VERSION)
+            ml.write_rows(path, meta, got)
+            changed.append(key)
+            print(f"{key}: 展示タイムと進入を足しました")
         rows += got
     if skipped:
         print(f"時間の都合で次回に回した月: {', '.join(sorted(skipped))}（もう一度動かすと続きを作ります）")
@@ -162,6 +187,35 @@ def baseline_scores(train: list[dict], test: list[dict]) -> np.ndarray:
         runs = {str(i): [dict(st=s)] for i, s in enumerate(r["st"]) if s is not None}
         out.append(model.score_boats(boats, lanes, runs))
     return np.array(out)
+
+
+def train_pre(rows: list[dict], train: list[dict], test: list[dict], morning: dict, now: dt.datetime) -> dict:
+    """C: 直前モデル。朝の情報に、展示タイムと実際の進入コースを足して学習する。
+    締切5分前に Worker（worker/ai2/pre.js）が公式の直前情報を読んで、この重みで確率を計算し直す。
+    検証期間で朝のモデルより当たる（対数尤度が高い）ときだけ採用。"""
+    pre_rows = [r for r in rows if r.get("x")]
+    train = [r for r in train if r.get("x")]
+    test = [r for r in test if r.get("x")]
+    if len(train) < 500 or len(test) < 100:
+        print(f"直前モデル：展示タイムつきのデータが足りません（学習 {len(train)}・検証 {len(test)}レース）")
+        return dict(adopted=False, reason="展示タイムつきの学習データがまだ足りません", races=len(pre_rows))
+    trial = ml.fit(train, pre=True)
+    S = ml.race_scores(trial["weights"], test, pre=True)
+    pre_eval = ml.evaluate(S, test)
+    morning_eval = ml.evaluate(ml.race_scores(morning["weights"], test), test)
+    adopted = pre_eval["tri_logp"] > morning_eval["tri_logp"]
+    calib, calib_info = ml.choose_calibration(S, test)
+    print("検証（直前モデル）  ", json.dumps(pre_eval, ensure_ascii=False))
+    print("検証（朝のモデル）  ", json.dumps(morning_eval, ensure_ascii=False))
+    print("直前モデル：" + ("採用" if adopted else "不採用"), "／補正", json.dumps(calib_info, ensure_ascii=False))
+    final = ml.fit(pre_rows, pre=True) if adopted else trial
+    return dict(
+        adopted=adopted, trained_at=now.strftime("%Y-%m-%d %H:%M"),
+        data=dict(since=pre_rows[0]["d"], until=pre_rows[-1]["d"], races=len(pre_rows)),
+        check=dict(since=test[0]["d"], until=test[-1]["d"], races=len(test), pre=pre_eval, morning=morning_eval,
+                   calib=calib_info, pre_cal=ml.evaluate(S, test, calib=calib) if calib else None),
+        fit=final["fit"], weights=final["weights"], calib=calib,
+    )
 
 
 def main() -> None:
@@ -193,21 +247,26 @@ def main() -> None:
         train, test = rows[:half], rows[half:]
 
     trial = ml.fit(train)
-    X, _, _ = ml._design(test, vocab={k: i for i, k in enumerate(trial["weights"])})
-    w = np.array(list(trial["weights"].values()))
-    ml_eval = ml.evaluate((X @ w).reshape(len(test), 6), test)
+    S_test = ml.race_scores(trial["weights"], test)
+    ml_eval = ml.evaluate(S_test, test)
     base_eval = ml.evaluate(baseline_scores(train, test), test)
     adopted = ml_eval["tri_logp"] > base_eval["tri_logp"]
     print("検証（AI学習モデル）", json.dumps(ml_eval, ensure_ascii=False))
     print("検証（簡易モデル）  ", json.dumps(base_eval, ensure_ascii=False))
     print("採用" if adopted else "不採用（簡易モデルのまま）")
+    # B: 確率の補正。検証期間の「言った確率と実際」のずれから補正表を作る
+    calib, calib_info = ml.choose_calibration(S_test, test)
+    ml_cal = ml.evaluate(S_test, test, calib=calib) if calib else None
+    print("確率の補正", json.dumps(calib_info, ensure_ascii=False))
 
     final = ml.fit(rows) if adopted else trial
     out = dict(
         version=1, trained_at=now.strftime("%Y-%m-%d %H:%M"), adopted=adopted,
         data=dict(since=rows[0]["d"], until=rows[-1]["d"], races=len(rows)),
-        check=dict(since=test[0]["d"], until=test[-1]["d"], races=len(test), ml=ml_eval, base=base_eval),
-        fit=final["fit"], weights=final["weights"],
+        check=dict(since=test[0]["d"], until=test[-1]["d"], races=len(test), ml=ml_eval, base=base_eval,
+                   calib=calib_info, ml_cal=ml_cal),
+        fit=final["fit"], weights=final["weights"], calib=calib,
+        pre=train_pre(rows, train, test, trial, now),
     )
     (base / "model.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     top = sorted(((k, v) for k, v in final["weights"].items() if not k.startswith("V")), key=lambda kv: -abs(kv[1]))[:15]

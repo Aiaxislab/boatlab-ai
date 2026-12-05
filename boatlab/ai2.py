@@ -3,7 +3,8 @@
 毎朝: 全レースの 3連単120通り・3連複20通りのAI確率を out/admin/ai2/ に書き出す。
       締切5分前に Worker（worker/ai2/ai2.js）がオッズと比べて、期待値の高い舟券を選ぶ。
       schedule.json … 今日のレース一覧（締切順）。Worker が1分ごとに読む小さいファイル
-      probs/{場コード}.json … その場の全レースの確率（並びは TRI_ORDER・TRIO_ORDER。Worker と同じ）
+      probs/{場コード}.json … その場の全レースの確率（並びは TRI_ORDER・TRIO_ORDER。Worker と同じ）と、直前モデル用の朝の情報
+      pre_model.json … 直前モデルの重みと確率の補正表（採用されているときだけ。Worker が締切5分前に使う）
 翌朝: Worker がレース直後に結果を取れなかった行（log.csv の「結果」が空欄）を、公式の成績ファイルで埋める。
 """
 
@@ -24,8 +25,13 @@ def _save(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def export(out: Path, date: str, generated: str, model: str, venues: dict[str, tuple[str, list[dict]]]) -> int:
-    """venues: {場コード: (会場名, render.venue_context の races)}。締切前のレースだけ渡すこと。"""
+def export(out: Path, date: str, generated: str, model: str, venues: dict[str, tuple[str, list[dict]]],
+           pre: dict | None = None) -> int:
+    """venues: {場コード: (会場名, render.venue_context の races)}。締切前のレースだけ渡すこと。
+    pre: 採用された直前モデル（無ければ None）。pre_model.json に書き、Worker が締切5分前に使う。"""
+    _save(out / "pre_model.json", dict(date=date, adopted=bool(pre), **({
+        "name": f"直前AI {pre['trained_at'][:10]}", "weights": pre["weights"], "calib": pre.get("calib"),
+    } if pre else {})))
     schedule = []
     for jcd, (name, races) in sorted(venues.items()):
         if not races:
@@ -34,6 +40,7 @@ def export(out: Path, date: str, generated: str, model: str, venues: dict[str, t
             no=r["no"], deadline=r["deadline"],
             tri=[round(r["pred"]["tri_all"][c], 5) for c in TRI_ORDER],
             trio=[round(r["pred"]["trio_all"][c], 5) for c in TRIO_ORDER],
+            row=r.get("ai_row"),  # 直前モデル用の朝の情報（選手・今節ST・風・潮）
         ) for r in races]))
         schedule += [dict(jcd=jcd, venue=name, no=r["no"], deadline=r["deadline"]) for r in races]
     schedule.sort(key=lambda r: (r["deadline"], r["jcd"]))
