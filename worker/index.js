@@ -29,13 +29,27 @@ async function fromBucket(env, key) {
   return new Response(obj.body, { headers });
 }
 
+// 競艇（BoatLab AI / AI 2）は 2026-12-09 から休止中。true の間は毎朝のメールを送らず、
+// boat.aiaxislab.win は休止のお知らせだけを出す。再開するときは false にし、wrangler.toml の AI2_CRON も戻す
+const BOAT_STOPPED = true;
+
+function boatStoppedResponse() {
+  const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoatLab AI は休止中です</title>
+<body style="font-family:sans-serif;max-width:40em;margin:4em auto;padding:0 1em;line-height:1.8">
+<h1>BoatLab AI は休止中です</h1><p>現在、サービスを休止しています。</p>
+<p><a href="https://aiaxislab.win/">AI Axis Lab</a></p></body></html>`;
+  return new Response(html, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+
 export default {
   // 30分おき。使用量を見て、無料枠に近づいていたらサイトを一時停止する（guard.js）。
-  // 朝 6:00〜8:30（日本時間）は、今日の予想ができていれば高確率のレースをメールする（1日1回）
+  // 朝 6:00〜8:30（日本時間）は、今日の予想ができていれば高確率のレースをメールする（1日1回。競艇の休止中は送らない）
   // FX_CRON（8:00〜10:55 の5分おき）は FX の毎朝のメールだけ（fx/fx.js）
   // AI2_CRON（8:00〜23:59 の1分おき）は BoatLab AI 2 の締切5分前の判定と答え合わせだけ（ai2/ai2.js）
   async scheduled(event, env, ctx) {
     if (event.cron === AI2_CRON) {
+      if (BOAT_STOPPED) return;
       ctx.waitUntil(ai2Scheduled(event, env).then((r) => console.log("ai2", JSON.stringify(r))));
       return;
     }
@@ -45,7 +59,7 @@ export default {
     }
     ctx.waitUntil(checkUsage(env).then((r) => console.log("guard", JSON.stringify(r))));
     const h = new Date(event.scheduledTime).getUTCHours();
-    if (h >= 21 && h <= 23) ctx.waitUntil(dailyMail(env).then((r) => console.log("mail", JSON.stringify(r))));
+    if (!BOAT_STOPPED && h >= 21 && h <= 23) ctx.waitUntil(dailyMail(env).then((r) => console.log("mail", JSON.stringify(r))));
   },
 
   async fetch(request, env, ctx) {
@@ -60,6 +74,8 @@ export default {
     // FXの要約（Claude に読ませる非公開URL）。自分用なので、サイトの一時停止中でも開ける
     const fxShare = await handleFxShare(request, env, url);
     if (fxShare) return fxShare;
+
+    if (boat && BOAT_STOPPED) return boatStoppedResponse();
 
     if (await isPaused(env)) return pausedResponse();
 
