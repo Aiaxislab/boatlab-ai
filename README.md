@@ -149,7 +149,7 @@ GitHub Secrets に `FX_SHARE_PATH` を登録すると、`https://aiaxislab.win/<
 | `MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD` | Myfxbook のログイン情報（大衆の比率）。無くても判定はするが、マジョリティリバースは「－」になる |
 | `FX_SHARE_PATH` | Claude に読ませる要約のURLの文字列（16文字以上のでたらめな英数字。ADMIN_PATH とは別にする） |
 | `FX_MAIL_TO` | 任意。FXのメールの送り先（カンマ区切り）。無ければ `MAIL_TO` に送る。Email Routing で確認済みのアドレスだけに届く |
-| `GH_DISPATCH_TOKEN` | 任意。GitHub の fine-grained トークン（このリポジトリの Actions を Read and write だけ）。あると 8:20 に Worker から判定を起動して時刻が正確になり、ダッシュボードの「最新のデータで判定しなおす」も使える |
+| `GH_DISPATCH_TOKEN` | 任意。GitHub の fine-grained トークン（このリポジトリの Actions を Read and write だけ）。あると毎朝 8:15 に Worker から判定を起動して時刻が正確になり（GitHub の時刻指定だけだと半日遅れることがあり、メールが届かなくなる）、ダッシュボードの「最新のデータで判定しなおす」も使える |
 
 登録・変更したら Actions →「サイトを公開」→ Run workflow で Worker に反映します。初回は Actions →「FXの判定」→ Run workflow（mode: intraday）で動作を確かめてください。
 
