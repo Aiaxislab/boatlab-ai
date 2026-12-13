@@ -2,8 +2,8 @@
 // R2 の admin/fx/ に置く。この Worker は、それを見せる・送るだけ。
 // 1) 管理者ダッシュボードの FX タブ（/<ADMIN_PATH>/fx/）。守りは admin.js と同じ（Access ＋ JWT の検証）
 // 2) Claude に読ませる要約の非公開URL（/<FX_SHARE_PATH>）。ログイン不要。URLの文字列は GitHub Secrets に置く
-// 3) 毎朝8:30の判定のメール（Cron が 8:00〜10:55 に5分おきに見て、今日の分ができていれば1回だけ送る）
-// 4) GH_DISPATCH_TOKEN があれば、8:20 に判定のワークフローを起動する（GitHub の時刻指定の遅れ対策）。ダッシュボードの「最新に更新」も同じ
+// 3) 毎朝8:30の判定のメール（Cron が 8:00〜10:55 に5分おきに見て、今日の分ができていれば1回だけ送る。10:55 まで無ければ「できなかった」と知らせる）
+// 4) GH_DISPATCH_TOKEN があれば、8:15 に判定のワークフローを起動する（GitHub の時刻指定の遅れ対策）。ダッシュボードの「最新に更新」も同じ
 
 import PAGE from "./fx.html";
 import { sendMail } from "../mail.js";
@@ -122,11 +122,30 @@ async function dispatch(env, mode) {
   return res.status === 204 ? { ok: true, reason: "取得を始めました。5分ほどで反映されます" } : { ok: false, reason: `起動できませんでした（GitHub ${res.status}）` };
 }
 
-// Cron（FX_CRON）から呼ぶ
+// 判定が届かなかった日に、そのことをメールで知らせる（1日1回だけ）。黙って届かないのを防ぐため
+async function alertMail(env, today, reason) {
+  const sent = await readJson(env, "mail-sent.json");
+  if (sent && sent.date === today) return { ok: false, reason: "今日はもう送りました" };
+  const text = [`今日（${today}）の8:30の判定が、まだできていません。`, "", `理由の見込み：${reason}`, "",
+    "GitHub の時刻指定の起動は、数時間〜半日遅れたり、飛ばされたりすることがあります。",
+    "Worker から起動できるように GH_DISPATCH_TOKEN を登録すると、毎朝 8:15 に確実に起動します（README の「FX」参照）。",
+    "ダッシュボードの「いまの見解をメールで送る」で、最新の途中経過はいつでも送れます。"].join("\n");
+  const r = await send(env, `【FX】${today} 8:30の判定ができませんでした`, text);
+  if (r.ok) await env.BUCKET.put(SENT_KEY, JSON.stringify({ date: today, at: jstNow().toISOString().replace("Z", "+09:00"), alert: true }), { httpMetadata: { contentType: "application/json" } });
+  return r;
+}
+
+// Cron（FX_CRON）から呼ぶ。8:15 に起動、8:45 にまだ判定が無ければもう一度起動、10:55 になっても無ければ「できなかった」と知らせる
 export async function fxScheduled(event, env) {
   const t = new Date(event.scheduledTime);
+  const hm = t.getUTCHours() * 100 + t.getUTCMinutes();
   const out = {};
-  if (t.getUTCHours() === 23 && t.getUTCMinutes() === 20) out.dispatch = await dispatch(env, "morning");
+  if (hm === 2315) out.dispatch = await dispatch(env, "morning");
   out.mail = await fxMorningMail(env);
+  const today = jstDate();
+  if (hm === 2345 && out.mail.reason === "今日の8:30の判定はまだです") out.dispatch = await dispatch(env, "morning");
+  if (hm === 155 && out.mail.reason === "今日の8:30の判定はまだです") {
+    out.alert = await alertMail(env, today, env.GH_DISPATCH_TOKEN ? "Worker から起動したが、判定のワークフローが失敗したか、まだ終わっていない（GitHub の Actions →「FXの判定」を確認）" : "GH_DISPATCH_TOKEN が未登録で、GitHub の時刻指定の起動が遅れている");
+  }
   return out;
 }

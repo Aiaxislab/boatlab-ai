@@ -42,6 +42,12 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then mode="${{ inputs.mode }}"
           elif [ "${{ github.event.schedule }}" = "15 23 * * *" ]; then mode=morning
           else mode=intraday; fi
+          # GitHub の時刻指定は大きく遅れることがある（2026-12 は半日遅れが続いた）。11:00 を過ぎてからの「8:30の判定」は
+          # 8:30 の値として記録・採点すると成績が狂うので、途中経過として扱う（Worker の 8:15 の起動が本命）
+          if [ "$mode" = "morning" ] && [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Asia/Tokyo date +%H)" -ge 11 ]; then
+            echo "::warning::GitHub の時刻指定の起動が $(TZ=Asia/Tokyo date +%H:%M) まで遅れたので、8:30の判定ではなく途中経過にします（GH_DISPATCH_TOKEN の登録で直ります。README参照）"
+            mode=intraday
+          fi
           echo "MODE=$mode" >> "$GITHUB_ENV"
           echo "今回は $mode です"
           if [ -z "$TWELVEDATA_API_KEY" ]; then echo "::warning::TWELVEDATA_API_KEY が未登録なので、為替と金は判定できません（README参照）"; fi
