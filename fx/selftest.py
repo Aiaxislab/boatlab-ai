@@ -1,6 +1,6 @@
 """作り物のデータでの動作確認（python -m fx.selftest）。外部には繋がない。PRのときに GitHub Actions が動かす。
 
-1日目の8:30に判定 → 日中の途中経過 → 2日目の8:30に判定と1日目の採点、までを通しで動かし、
+1日目の8:30に判定 → 日中の途中経過 → 23:00の答え合わせ（2回目は記録済みで何もしない） → 2日目の8:30に判定と1日目の採点、までを通しで動かし、
 できたファイルの中身を確かめる。
 """
 
@@ -58,7 +58,8 @@ def main() -> None:
     run.time.sleep = lambda s: NOW.__setitem__(0, NOW[0] + s)
 
     with tempfile.TemporaryDirectory() as d:
-        steps = [("2026-10-29T08:20", "morning"), ("2026-10-29T14:00", "intraday"), ("2026-10-30T08:30", "morning")]
+        steps = [("2026-10-29T08:20", "morning"), ("2026-10-29T14:00", "intraday"), ("2026-10-29T22:50", "evening"), ("2026-10-29T23:10", "evening"),
+                 ("2026-10-30T08:30", "morning")]
         for when, mode in steps:
             NOW[0] = dt.datetime.fromisoformat(when).replace(tzinfo=JST).timestamp()
             sys.argv = ["fx.run", "--mode", mode, "--state", d]
@@ -70,6 +71,11 @@ def main() -> None:
         assert latest["mail"]["text"], "メールの文面がありません"
         assert (st / "judge" / "2026-10-30.json").exists(), "8:30の判定の記録がありません"
         assert stats["rows"] == 12, f"1日目の採点が12件になっていません（{stats['rows']}件）"
+        ev = json.loads((st / "evening" / "2026-10-29.json").read_text(encoding="utf-8"))
+        assert len(ev["rows"]) == 12, f"23:00の答え合わせが12件になっていません（{len(ev['rows'])}件）"
+        assert len(run.read_csv(st / "evening.csv")) == 12, "evening.csv が12行になっていません（2回目で重複していないか）"
+        assert "23:00の答え合わせ" in (st / "evening.md").read_text(encoding="utf-8")
+        print(ev["mail"]["text"])
         assert "FX判断ログ" in (st / "share.md").read_text(encoding="utf-8")
         print(latest["symbols"][0]["message"])
     print("動作確認OK")

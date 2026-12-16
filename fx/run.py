@@ -2,6 +2,7 @@
 
 morning : 毎朝8:30（日本時間）の定時判定。記録して翌朝以降に採点し、メール（Worker が送る）の文面も作る
 intraday: 日中の途中経過（2時間おき）。ダッシュボード用で、採点はしない
+evening : 23:00 の途中の答え合わせ（fx/evening.py）。今日の8:30の判定が 23:00 までにどうなったかを記録し、メールの文面を作る
 
 前回までの記録（pending.json・scores.csv・crowd.json）は、ワークフローが R2 から --state に取ってくる。
 できたファイルも --state に書き、ワークフローが R2 に戻す。
@@ -137,11 +138,15 @@ def share_text(latest: dict, st: dict | None) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["morning", "intraday"], default="intraday")
+    ap.add_argument("--mode", choices=["morning", "intraday", "evening"], default="intraday")
     ap.add_argument("--state", default="out/fx")
     args = ap.parse_args()
     state = Path(args.state)
     state.mkdir(parents=True, exist_ok=True)
+    if args.mode == "evening":
+        from . import evening
+        evening.main(state, fetch)
+        return
 
     now = time.time()
     today = jst(now).date()

@@ -3,14 +3,15 @@ on:
   schedule:
     - cron: "15 23 * * *" # 毎日 8:15（日本時間）に起動し、8:30 まで待って定時判定。GitHubの都合で遅れることがある
     - cron: "0 1,3,5,7,9,11,13,15 * * *" # 10:00〜24:00（日本時間）の2時間おき。ダッシュボード用の途中経過
+    - cron: "50 13 * * *" # 22:50（日本時間）に起動し、23:00 まで待って答え合わせ。本命は Worker からの起動（GitHub の都合で遅れるため）
   pull_request: # 変更の確認用。外部には繋がず、作り物のデータで最後まで動くかだけを見る
     paths: ["fx/**", ".github/workflows/fx.yml", "requirements-fx.txt"]
   workflow_dispatch:
     inputs:
       mode:
-        description: "morning＝8:30の定時判定（記録・採点・メール）／intraday＝いまの途中経過"
+        description: "morning＝8:30の定時判定（記録・採点・メール）／intraday＝いまの途中経過／evening＝23:00の答え合わせ"
         type: choice
-        options: [intraday, morning]
+        options: [intraday, morning, evening]
         default: intraday
 
 concurrency: fx-judge # 競艇の daily・train とは別の名前（待たされないように）
@@ -41,7 +42,13 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then mode="${{ inputs.mode }}"
           elif [ "${{ github.event.schedule }}" = "15 23 * * *" ]; then mode=morning
+          elif [ "${{ github.event.schedule }}" = "50 13 * * *" ]; then mode=evening
           else mode=intraday; fi
+          # 23:00 の答え合わせは、その日のうち（22時台・23時台）だけ。日付が変わってからだと今日の判定が無いので途中経過にする
+          if [ "$mode" = "evening" ]; then
+            h=$(TZ=Asia/Tokyo date +%H)
+            if [ "$h" != 22 ] && [ "$h" != 23 ]; then echo "::warning::23:00の答え合わせが $(TZ=Asia/Tokyo date +%H:%M) まで遅れたので、途中経過にします"; mode=intraday; fi
+          fi
           # GitHub の時刻指定は大きく遅れることがある（2026-12 は半日遅れが続いた）。11:00 を過ぎてからの「8:30の判定」は
           # 8:30 の値として記録・採点すると成績が狂うので、途中経過として扱う（Worker の 8:15 の起動が本命）
           if [ "$mode" = "morning" ] && [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Asia/Tokyo date +%H)" -ge 11 ]; then
@@ -77,6 +84,12 @@ jobs:
           today=$(TZ=Asia/Tokyo date +%F)
           get "judge/$today.json"
           if [ -e "out/fx/judge/$today.json" ]; then echo "HAD_JUDGE=1" >> "$GITHUB_ENV"; fi
+          if [ "$MODE" = "evening" ]; then
+            mkdir -p out/fx/evening
+            get evening.csv
+            get "evening/$today.json"
+            if [ -e "out/fx/evening/$today.json" ]; then echo "HAD_EVENING=1" >> "$GITHUB_ENV"; fi
+          fi
 
       - name: 判定する
         if: github.event_name != 'pull_request'
@@ -86,6 +99,16 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           put() { npx wrangler r2 object put "boatlab/admin/fx/$1" --file "out/fx/$1" --content-type "$2" --remote > /dev/null && echo "$1 を置きました"; }
+          today=$(TZ=Asia/Tokyo date +%F)
+          # 23:00の答え合わせは、その結果だけを置く（判定の記録には触らない）。1日1回だけ（後から書き換えない）
+          if [ "$MODE" = "evening" ]; then
+            if [ -z "$HAD_EVENING" ] && [ -e "out/fx/evening/$today.json" ]; then
+              put evening.csv "text/csv; charset=utf-8"
+              put evening.md "text/plain; charset=utf-8"
+              put "evening/$today.json" "application/json; charset=utf-8"
+            fi
+            exit 0
+          fi
           put latest.json "application/json; charset=utf-8"
           put pending.json "application/json; charset=utf-8"
           put crowd.json "application/json; charset=utf-8"
@@ -93,7 +116,6 @@ jobs:
           [ -e out/fx/scores.csv ] && put scores.csv "text/csv; charset=utf-8"
           [ -e out/fx/stats.json ] && put stats.json "application/json; charset=utf-8"
           # 8:30の判定は1日1回だけ置く（後から書き換えない。メールはこれを見て Worker が送る）
-          today=$(TZ=Asia/Tokyo date +%F)
           if [ "$MODE" = "morning" ] && [ -z "$HAD_JUDGE" ] && [ -e "out/fx/judge/$today.json" ]; then
             put "judge/$today.json" "application/json; charset=utf-8"
           fi
