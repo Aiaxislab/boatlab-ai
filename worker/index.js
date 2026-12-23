@@ -1,46 +1,14 @@
-// aiaxislab.win（運営元のサイト）と boat.aiaxislab.win（BoatLab AI）を1つのWorkerで配信する。
-// ページは site/ の静的ファイル、PDFと日々のデータは R2 バケットから返す。
+// aiaxislab.win の子ども向け学習サイト（site/main/ の静的ファイル）と、非公開の管理者ダッシュボードを1つのWorkerで配信する。
 // 管理者ダッシュボードは admin.js（公開ページからはリンクしない・Cloudflare Access で守る）。
 
 import { handleAdmin } from "./admin.js";
 import { dailyMail } from "./mail.js";
 import { FX_CRON, FX_EVENING_CRON, fxEveningScheduled, fxScheduled, handleFxShare } from "./fx/fx.js";
 import { AI2_CRON, ai2Scheduled } from "./ai2/ai2.js";
-import { cached, checkUsage, isPaused, pausedResponse, rateLimited, tooMany } from "./guard.js";
+import { checkUsage } from "./guard.js";
 
-const VENUE_NAMES = { "01": "桐生", "02": "戸田", "03": "江戸川", "04": "平和島", "05": "多摩川", "06": "浜名湖", "07": "蒲郡", "08": "常滑", "09": "津", "10": "三国", "11": "びわこ", "12": "住之江", "13": "尼崎", "14": "鳴門", "15": "丸亀", "16": "児島", "17": "宮島", "18": "徳山", "19": "下関", "20": "若松", "21": "芦屋", "22": "福岡", "23": "唐津", "24": "大村" };
-
-async function fromBucket(env, key) {
-  const obj = await env.BUCKET.get(key);
-  if (!obj) return new Response("見つかりません（PDFは30日で削除されます）", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-  const headers = new Headers();
-  obj.writeHttpMetadata(headers);
-  headers.set("etag", obj.httpEtag);
-  if (key.endsWith(".pdf")) {
-    const m = key.match(/pdf\/(\d{4}-\d{2}-\d{2})\/(\d{2})\.pdf$/);
-    const name = m ? `BoatLabAI_${VENUE_NAMES[m[2]] || m[2]}_${m[1]}.pdf` : "BoatLabAI.pdf";
-    headers.set("content-type", "application/pdf");
-    headers.set("content-disposition", `inline; filename*=UTF-8''${encodeURIComponent(name)}`);
-    headers.set("cache-control", "public, max-age=86400");
-  } else {
-    headers.set("content-type", "application/json; charset=utf-8");
-    headers.set("cache-control", "public, max-age=300");
-  }
-  return new Response(obj.body, { headers });
-}
-
-// 競艇（BoatLab AI / AI 2）は 2026-12-09 から休止中。true の間は毎朝のメールを送らず、
-// boat.aiaxislab.win は休止のお知らせだけを出す。再開するときは false にし、wrangler.toml の AI2_CRON も戻す
+// 競艇（BoatLab AI / AI 2）は 2026-12-09 から停止。true の間は競艇の定期処理とメールを動かさない
 const BOAT_STOPPED = true;
-
-function boatStoppedResponse() {
-  const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BoatLab AI は休止中です</title>
-<body style="font-family:sans-serif;max-width:40em;margin:4em auto;padding:0 1em;line-height:1.8">
-<h1>BoatLab AI は休止中です</h1><p>現在、サービスを休止しています。</p>
-<p><a href="https://aiaxislab.win/">AI Axis Lab</a></p></body></html>`;
-  return new Response(html, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-}
 
 export default {
   // 30分おき。使用量を見て、無料枠に近づいていたらサイトを一時停止する（guard.js）。
@@ -69,9 +37,6 @@ export default {
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    // workers.dev のURLで確認するときは BoatLab AI 側を表示する
-    const boat = url.hostname.startsWith("boat.") || url.hostname.endsWith(".workers.dev");
-
     // 管理者ダッシュボードは一時停止中でも開ける（再開ボタンを押すため）
     const admin = await handleAdmin(request, env, url);
     if (admin) return admin;
@@ -80,24 +45,11 @@ export default {
     const fxShare = await handleFxShare(request, env, url);
     if (fxShare) return fxShare;
 
-    if (boat && BOAT_STOPPED) return boatStoppedResponse();
+    // 公開サイト（site/main/）のファイルは Worker を通さずに配信される。ここに来るのは、ファイルが無いURLだけ。
+    // 旧競艇サイト（boat.）のURLは、新しいトップへ送る
+    if (url.hostname.startsWith("boat.")) return Response.redirect("https://aiaxislab.win/", 301);
 
-    if (await isPaused(env)) return pausedResponse();
-
-    // 公開するのは本日分と過去30日の一覧だけ（成績の集計は管理者ダッシュボードへ移した）
-    if (boat && /^\/(pdf\/\d{4}-\d{2}-\d{2}\/\d{2}\.pdf|data\/(today|archive)\.json)$/.test(url.pathname)) {
-      if (await rateLimited(env, request)) return tooMany();
-      return cached(request, ctx, () => fromBucket(env, url.pathname.slice(1)));
-    }
-
-    let path = url.pathname;
-    if (path.endsWith("/")) path += "index.html";
-    else if (!/\.[a-z0-9]+$/i.test(path)) path += ".html";
-    const assetUrl = new URL((boat ? "/boat" : "/main") + path, url.origin);
-    const res = await env.ASSETS.fetch(new Request(assetUrl, request));
-    if (res.status === 404) {
-      return new Response("ページが見つかりません", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-    }
-    return res;
+    const notFound = await env.ASSETS.fetch(new URL("/404", url.origin));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
   },
 };

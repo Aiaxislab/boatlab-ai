@@ -10,10 +10,13 @@ routes = [
 ]
 
 [assets]
-directory = "site"
+directory = "site/main"
 binding = "ASSETS"
-run_worker_first = true
-html_handling = "none"
+# 公開ページは Worker を通さず配信する（静的ファイルは回数制限なし・無料）。
+# ファイルが無いURL（管理者ダッシュボード、FXの要約URLなど）だけが Worker に届く
+run_worker_first = false
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
 
 [[r2_buckets]]
 binding = "BUCKET"
