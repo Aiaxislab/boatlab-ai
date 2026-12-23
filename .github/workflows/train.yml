@@ -1,7 +1,6 @@
 name: AIモデルの学習
 on:
-  schedule:
-    - cron: "0 18 * * 0" # 毎週月曜 3:00（日本時間）
+  # 競艇は停止中のため、毎週月曜3:00の自動実行は外した（再開するときは schedule を戻す）
   pull_request: # 変更の確認用。直近1か月分だけで学習し、試しにPDFを作る。アップロードはしない
     paths: ["boatlab/**", "templates/**", ".github/workflows/train.yml", "requirements.txt"]
   workflow_dispatch:

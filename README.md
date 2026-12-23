@@ -1,3 +1,32 @@
+# Guess First（aiaxislab.win）
+
+子ども向けの科学クエストサイト（英語）と、自分用のFXアドバイザー（非公開）が入っています。
+
+## 子ども向けサイト
+
+| 場所 | 中身 |
+|---|---|
+| `site/main/` | 公開ページ。ここにあるファイルは誰でも見られます（FXや管理用のものは置かない） |
+| `site/main/assets/quests.js` | トップに並ぶクエスト一覧 |
+| `site/main/assets/quest-engine.js` | 予想→実験→家で試す→説明→スタンプの共通部品 |
+| `site/main/assets/uchimizu.js` | クエスト1の中身 |
+| `site/main/assets/config.js` | 広告の設定（初期は無効） |
+
+クエストを足す：`quests/<名前>/index.html` とそのクエストのJSを作り、`quests.js` に1件、`sitemap.xml` に1行足します。
+
+公開ページは Worker を通さないので、無料枠の回数（1日10万回）に数えられません。管理者ダッシュボードの「一時停止」は公開ページには効きません。
+
+### 広告を出す前にやること
+
+1. 広告サービスの審査に通す
+2. `privacy.html` を実際の内容に直す（Cookie などの扱い）
+3. Google の Search Console でサイトを子ども向けと指定し、ヨーロッパ向けの同意表示が必要か確認する
+4. `ads.txt` を `site/main/` に置き、`config.js` に番号を入れて `enabled: true` にする
+
+以下は停止中の競艇（BoatLab AI）の記録と、FXの説明です。`boat.` の公開ページは削除しました。
+
+---
+
 # BoatLab AI
 
 「BoatLab AI ― AI分析 競艇情報 ｜ by AI Axis Lab」のサイトと、毎朝の予想PDFを自動で作る仕組みです。
