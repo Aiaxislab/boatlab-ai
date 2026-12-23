@@ -53,6 +53,7 @@ a.qcard:hover,a.qcard:focus-visible{border-color:var(--water)}
 .ad-slot{margin:28px 0;min-height:100px}.ad-label{font-size:11px;color:var(--muted);text-align:center;margin:0}
 [hidden]{display:none!important}
 footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0;font-size:13px;color:var(--muted);text-align:center}
+.note{max-width:680px;margin:10px auto}
 footer a{color:var(--muted);margin:0 7px}
 
 /* ---- 教材ページ（参考書ふう） ---- */
@@ -121,4 +122,4 @@ figcaption{font-size:14px;line-height:1.55;color:var(--muted);padding-top:10px}f
 :focus-visible{outline:3px solid var(--water);outline-offset:2px}
 @media(max-width:760px){.hero .two{grid-template-columns:minmax(0,1fr)}.top nav a{margin:0 14px 0 0;display:inline-block;padding:6px 0}.words div{grid-template-columns:minmax(0,1fr)}.point{font-size:18px}figure{padding:6px;margin-left:-8px;margin-right:-8px}figcaption{padding:8px 6px 4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.top,footer,.pn,.stampbox,.sheet,.ad-slot,.crumb,.skip{display:none!important}body{background:#fff;font-size:12pt}figure,.mech li,.guessbox{break-inside:avoid}}
+@media print{.top,footer nav,.pn,.stampbox,.sheet,.ad-slot,.crumb,.skip{display:none!important}body{background:#fff;font-size:12pt}figure,.mech li,.guessbox{break-inside:avoid}}

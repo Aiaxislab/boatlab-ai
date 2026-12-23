@@ -1,4 +1,4 @@
-// クエスト1「打ち水はなぜ涼しい？」。ミニ実験の数値は考え方を示すための単純なモデルで、実測値ではない
+// クエスト1「打ち水はなぜ涼しい？」。動く図の数値は考え方を示すための単純なモデルで、実測値ではない
 (function () {
   var CASES = {
     "noon-sun": { start: 55, drop: 12, lasts: 10, label: "Noon, in the sun" },
@@ -12,7 +12,7 @@
     var tried = {};
     var wrap = document.createElement("div");
     wrap.innerHTML =
-      '<p>Pick a place and time, then splash. Try at least two.</p>' +
+      '<p>Pick a place and time, then splash. Compare at least two.</p>' +
       '<div class="picks"></div>' +
       '<svg viewBox="0 0 320 180" role="img" aria-label="Ground temperature over 60 minutes"></svg>' +
       '<p class="result" role="status">Choose a place above.</p>' +

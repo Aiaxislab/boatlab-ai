@@ -5,9 +5,9 @@ export function home(units, all) {
   const pick = ["why-metal-feels-cold", "what-causes-lightning", "how-a-kotatsu-keeps-you-warm", "how-maglev-trains-float", "why-the-sky-is-blue", "why-satellites-dont-fall", "how-your-heart-pumps", "how-soap-works"].map((s) => all.find((x) => x.s === s)).filter(Boolean);
   const hero = all.find((x) => x.s === "how-a-kotatsu-keeps-you-warm");
   return `<section class="hero"><div class="in wide two">
-  <div><p class="eyebrow">For curious minds in grades 4&ndash;8</p>
+  <div><p class="eyebrow">Everyday mechanisms, explained with pictures</p>
   <h1>Guess first.<br>Then see how it works.</h1>
-  <p class="lead">${all.length} free picture lessons in the style of Japanese study guides. One question, one clear diagram, one idea you can explain.</p>
+  <p class="lead">What is going on inside a toaster, a storm cloud or your own eye? ${all.length} free picture lessons in the style of Japanese study guides, for curious people of any age. Suggested for students from about grade 4 up.</p>
   <a class="btn" href="/lessons/">Pick a lesson</a><a class="btn ghost" href="/learn/${all[0].s}/">Start at Lesson ${all[0].no}</a></div>
   <a class="heroart" href="/learn/${hero.s}/">${svg(hero.fig(), "Cutaway drawing of a kotatsu, a heated Japanese table")}<span>${esc(hero.t)}</span></a>
 </div></section>
@@ -16,13 +16,13 @@ export function home(units, all) {
 </section>
 <section class="in wide"><h2>Good ones to start with</h2><div class="lcards">${pick.slice(0, 8).map(lcard).join("")}</div></section>
 <section class="in wide" id="units"><h2>${units.length} units</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
-<section class="in wide" id="quests"><h2>Play a quest</h2><a class="quest-banner" href="/quests/why-uchimizu/"><b>Why does splashing water cool a street?</b><span>A 5-minute interactive quest about uchimizu, a summer custom in Japan.</span></a></section>
+<section class="in wide" id="quests"><h2>Play a quest</h2><a class="quest-banner" href="/quests/why-uchimizu/"><b>Why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>
 <div class="in wide"><div class="ad-slot" data-ad="home" hidden></div></div>`;
 }
 
 export const lessonsIndex = (units, all) => `<section class="in wide">
 <h1>All ${all.length} lessons</h1>
-<p class="lead">Every lesson starts with a question. Read them in order like a book, or jump to whatever makes you curious.</p>
+<p class="lead">Every lesson starts with a question about how something works. Read them in order like a book, or jump to whatever makes you curious.</p>
 <div class="filter" hidden><label for="q">Find a lesson</label><input id="q" type="search" placeholder="magnet, rainbow, heart..." autocomplete="off"><label for="g">Grades</label><select id="g"><option value="">All</option><option value="4-5">4&ndash;5</option><option value="6-8">6&ndash;8</option></select><p id="count" role="status"></p></div>
 ${units.map((u) => `<section class="ublock" style="--u:${u.color}"><h2>${icon(u.icon)}<a href="/units/${u.id}/">${u.no}. ${esc(u.title)}</a></h2><ol class="toc">${u.lessons.map((x) => `<li data-id="${x.s}" data-g="${x.l}" data-w="${esc((x.t + " " + x.k.map((k) => k[0]).join(" ") + " " + u.title).toLowerCase())}"><span>${x.no}</span><a href="/learn/${x.s}/">${esc(x.t)}</a></li>`).join("")}</ol></section>`).join("")}
 </section>`;
@@ -60,20 +60,20 @@ export const quest = `<section class="in quest">
 
 export const simple = (units, all, cfg) => ({
   about: ["About", "Who makes Guess First, how the lessons are made, and how to report a mistake.", `<h1>About</h1>
-<p>Guess First is a free collection of science lessons for students in about grades 4 to 8. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
+<p>Guess First is a free collection of picture lessons about how everyday things work. It is for anyone who is curious, adults included, and we suggest it for students in about grades 4 to 8. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
 <h2>Who makes it</h2><p>It is run by <b>AI Axis Lab</b>, a small independent project in Japan.</p>
-<h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale.</p>
+<h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale. No outside expert has checked the lessons, so treat them as general reference: they may contain mistakes.</p>
 <h2>Found a mistake?</h2><p>We want to fix it. Please <a href="/contact">write to us</a> with the lesson number.</p>`],
-  parents: ["For parents and teachers", "How to use Guess First at home or in class, what it does not include, and the standards each unit relates to.", `<h1>For parents and teachers</h1>
+  parents: ["For parents and teachers", "How to use Guess First at home or in class, what kind of information it is, and the standards each unit relates to.", `<h1>For parents and teachers</h1>
 <p>Guess First is built around one habit: <b>make a prediction before you look up the answer.</b> A wrong guess is a good start, because it gives the explanation something to correct.</p>
 <h2>How to use one lesson</h2><ol><li>Read the question together and let your child choose A, B or C. Ask why.</li><li>Cover the text and let them explain the diagram.</li><li>Read the steps, then switch on the red sheet to hide key words and say them aloud.</li><li>Finish with the three questions.</li></ol>
-<h2>No experiments here</h2><p>The lessons explain how things work with words and diagrams. They do not include experiments, and nothing on this site is meant as instructions for one. If a lesson makes your child want to test something, please plan it together with a parent or teacher first. Batteries, wall outlets, flames and chemicals can cause serious injury.</p>
-<h2>US standards</h2><p>These are the Next Generation Science Standards (NGSS) that each unit relates to. This is our own reading, to help you plan. Many of them also ask for hands-on investigation, which this site does not cover.</p>
+<h2>What this site is</h2><p>The lessons explain how things work, with words and diagrams only. They are general reference and may contain mistakes, so please check important facts in a textbook or another source.</p>
+<h2>US standards</h2><p>These are the Next Generation Science Standards (NGSS) that each unit relates to. This is our own reading, to help you plan. The site covers the ideas behind them, not every skill they ask for.</p>
 <div class="scroll"><table><thead><tr><th>Unit</th><th>Related standards</th></tr></thead><tbody>${units.map((u) => `<tr><td><a href="/units/${u.id}/">${esc(u.title)}</a></td><td>${esc(u.ngss)}</td></tr>`).join("")}</tbody></table></div>
 <p class="muted">NGSS is a registered trademark of WestEd. Neither WestEd nor the lead states and partners that developed the standards were involved in making this site or endorse it.</p>
 <h2>Privacy</h2><p>No accounts and no names. Stamps are saved only in your own browser. See the <a href="/privacy">privacy policy</a>.</p>`],
   privacy: ["Privacy policy", "What Guess First does and does not collect.", `<h1>Privacy policy</h1>
-<p>This site is run by AI Axis Lab. It is made for children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>
+<p>This site is run by AI Axis Lab. Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>
 <h2>Saved in your browser</h2><p>Which lessons and quests you finished is stored in your own browser (local storage). It is not sent to us. Clearing your browser data removes it.</p>
 <h2>Server logs</h2><p>Our hosting provider, Cloudflare, processes technical data such as IP address, browser type and access time to deliver and protect the site.</p>
 <h2>Email</h2><p>If a grown-up emails us, we use the address only to reply.</p>
@@ -82,8 +82,8 @@ export const simple = (units, all, cfg) => ({
 <p class="muted">Updated: December 2026</p>`],
   terms: ["Terms of use", "Terms of use for Guess First.", `<h1>Terms of use</h1>
 <p>By using this site you agree to these terms.</p>
-<h2>For reading and learning</h2><p>The lessons explain ideas. They are not instructions for experiments, repairs or building things, and they are not professional safety or medical advice.</p>
-<h2>No guarantees</h2><p>We try to be accurate, but we cannot guarantee it. Diagrams and mini labs are simplified models, not real measurements. To the extent the law allows, we are not liable for loss or damage from using the site.</p>
+<h2>For reading and learning</h2><p>The lessons explain ideas. They are general reference. They are not instructions for doing, repairing or building anything, and they are not professional, safety or medical advice.</p>
+<h2>No guarantees</h2><p>The content is made with the help of AI. We try to be accurate, but it may contain mistakes and we cannot guarantee it. Please check anything important with another source. Diagrams and interactive models are simplified models, not real measurements. To the extent the law allows, we are not liable for loss or damage from using the site.</p>
 <h2>Content</h2><p>You may use and print the lessons at home and in your own classroom. Please do not republish or sell them without permission.</p>
 <h2>Changes</h2><p>We may change the site or these terms at any time.</p>
 <p class="muted">Updated: December 2026</p>`],

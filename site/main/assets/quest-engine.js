@@ -1,4 +1,4 @@
-// クエスト共通の進行（予想 → 画面の中のミニ実験 → 理由を説明 → スタンプ）。
+// クエスト共通の進行（予想 → 画面の中の動く図 → 理由を説明 → スタンプ）。
 // 新しいクエストは GF_run({...}) にデータと play(box) を渡すだけで作れる。入力内容はどこにも送らない
 window.GF_run = function (quest) {
   var root = document.getElementById("quest");
@@ -39,7 +39,7 @@ window.GF_run = function (quest) {
     }, moved);
   }
   function play() {
-    show(1, "Play with the mini lab", function (box) {
+    show(1, "See what the model shows", function (box) {
       box.appendChild(el("p", "Your guess: " + quest.predict.options[guess], "guess"));
       var lab = el("div");
       box.appendChild(lab);
@@ -54,8 +54,8 @@ window.GF_run = function (quest) {
   function explain() {
     show(2, "Explain why", function (box) {
       box.appendChild(el("p", guess === quest.predict.answer
-        ? "Your guess matched the mini lab."
-        : "The mini lab showed something different from your guess. That is how discoveries start!"));
+        ? "Your guess matched the model."
+        : "The model showed something different from your guess. That is how discoveries start!"));
       box.appendChild(el("p", quest.explain.question));
       var msg = el("p", "", "feedback");
       msg.setAttribute("role", "status");

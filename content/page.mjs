@@ -46,7 +46,7 @@ ${ld.map(json).join("\n")}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
-  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>Guess First<small>Japanese-style science lessons</small></span></a>
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>Guess First<small>How everyday things work</small></span></a>
   <nav aria-label="Main"><a href="/lessons/">All lessons</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>
 </div></header>
 <main id="main">
@@ -54,6 +54,7 @@ ${main}
 </main>
 <footer><div class="in">
   <nav aria-label="Footer"><a href="/lessons/">All lessons</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
+  <p class="note">For general reference only. The pages are made with the help of AI and may contain mistakes, so please check anything important with another source. <a href="/terms">Terms of use</a></p>
   <p>&copy; AI Axis Lab</p>
 </div></footer>
 </body></html>
@@ -92,16 +93,16 @@ export const lcard = (x) => `<a class="lcard" href="/learn/${x.s}/" data-id="${x
 export function lessonPage(x, u, all, cfg, photo) {
   const i = all.indexOf(x), prev = all[i - 1], next = all[i + 1], path = `/learn/${x.s}/`;
   const others = u.lessons.filter((o) => o !== x), k = u.lessons.indexOf(x), rel = [0, 1, 2].map((d) => others[(k + d) % others.length]);
-  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", educationalLevel: `Grades ${x.l}`, typicalAgeRange: "9-14", about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
+  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", educationalLevel: `Grades ${x.l}`, typicalAgeRange: "9-", about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
   return shell({ title: `${x.t} | Guess First`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/units/${u.id}/">Unit ${u.no}: ${esc(u.title)}</a></nav>
-<header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Grades ${x.l.replace("-", "&ndash;")} &middot; about 5 minutes</p></header>
+<header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for grades ${x.l.replace("-", "&ndash;")} and curious adults &middot; about 5 minutes</p></header>
 ${lessonBody(x, u, { photo })}
 <p class="stampbox"><button type="button" class="btn" data-stamp hidden>I can explain this. Stamp it!</button></p>
 <nav class="pn" aria-label="Previous and next lesson">${prev ? `<a href="/learn/${prev.s}/"><small>Previous</small>${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="/learn/${next.s}/"><small>Next</small>${esc(next.t)}</a>` : "<span></span>"}</nav>
 <div class="ad-slot" data-ad="lessonEnd" hidden></div>
 <section><h2>More from ${esc(u.title)}</h2><div class="lcards">${rel.map(lcard).join("")}</div></section>
-<details class="parents"><summary>For parents and teachers</summary><p>This unit relates to these US science standards (NGSS): ${esc(u.ngss)}. Ask your child to explain the diagram out loud without reading the text. Quiz answers are on this page. You may print it for your own class.</p><p>This lesson explains an idea. It is not a set of instructions for an experiment.</p></details>
+<details class="parents"><summary>For parents and teachers</summary><p>This unit relates to these US science standards (NGSS): ${esc(u.ngss)}. Ask your child to explain the diagram out loud without reading the text. Quiz answers are on this page. You may print it for your own class.</p></details>
 </article>` });
 }
 export { plain };
