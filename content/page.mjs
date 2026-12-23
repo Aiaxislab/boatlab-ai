@@ -1,4 +1,4 @@
-// ページの型。1課 = 予想 → ポイント → 図解 → しくみ → 計算 → よくあるかんちがい → 実験 → 確認問題
+// ページの型。1課 = 予想 → ポイント → 図解 → しくみ → 計算 → よくあるかんちがい → 確認問題。実験の手順は載せない
 import { readFileSync, existsSync } from "node:fs";
 
 export const SITE = "https://aiaxislab.win";
@@ -66,7 +66,6 @@ export const crumbs = (items) => ({ "@context": "https://schema.org", "@type": "
 export function lessonBody(x, u, { photo } = {}) {
   let fig = 0;
   const figure = (inner, cap) => `<figure>${inner}<figcaption><b>Fig. ${++fig}</b> ${esc(cap)}</figcaption></figure>`;
-  const [need, steps, safe] = x.tr;
   return `<section class="sec guessbox" data-answer="${x.g[2]}">
   <h2>Guess first</h2>
   <p class="q">${esc(x.g[0])}</p>
@@ -84,7 +83,6 @@ ${x.n ? `<section class="sec math"><h2>${esc(x.n[0])}</h2><p>${rich(x.n[1])}</p>
 <div class="say me">${FACE.drop}<p><b>Shizuku</b>${esc(x.mix[1])}</p></div></section>
 ${x.jp ? `<aside class="japan"><h2>Japan notebook</h2><p>${esc(x.jp)}</p></aside>` : ""}
 <div class="ad-slot" data-ad="lesson" hidden></div>
-<section class="sec lab"><h2>Try it yourself</h2><p><b>You need:</b> ${esc(need)}</p><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p class="safety"><b>Safety:</b> ${esc(safe)}</p></section>
 <section class="sec check"><h2>Check yourself</h2>${x.q.map(([q, a], i) => `<details><summary>Q${i + 1}. ${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
 <section class="sec"><h2>Key words</h2><dl class="words">${x.k.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>`;
 }
@@ -97,13 +95,13 @@ export function lessonPage(x, u, all, cfg, photo) {
   const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", educationalLevel: `Grades ${x.l}`, typicalAgeRange: "9-14", about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
   return shell({ title: `${x.t} | Guess First`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/units/${u.id}/">Unit ${u.no}: ${esc(u.title)}</a></nav>
-<header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Grades ${x.l.replace("-", "&ndash;")} &middot; about 10 minutes</p></header>
+<header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Grades ${x.l.replace("-", "&ndash;")} &middot; about 5 minutes</p></header>
 ${lessonBody(x, u, { photo })}
 <p class="stampbox"><button type="button" class="btn" data-stamp hidden>I can explain this. Stamp it!</button></p>
 <nav class="pn" aria-label="Previous and next lesson">${prev ? `<a href="/learn/${prev.s}/"><small>Previous</small>${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="/learn/${next.s}/"><small>Next</small>${esc(next.t)}</a>` : "<span></span>"}</nav>
 <div class="ad-slot" data-ad="lessonEnd" hidden></div>
 <section><h2>More from ${esc(u.title)}</h2><div class="lcards">${rel.map(lcard).join("")}</div></section>
-<details class="parents"><summary>For parents and teachers</summary><p>This unit relates to these US science standards (NGSS): ${esc(u.ngss)}. Ask your child to explain the diagram out loud without reading the text. Quiz answers are on this page. You may print it for your own class.</p></details>
+<details class="parents"><summary>For parents and teachers</summary><p>This unit relates to these US science standards (NGSS): ${esc(u.ngss)}. Ask your child to explain the diagram out loud without reading the text. Quiz answers are on this page. You may print it for your own class.</p><p>This lesson explains an idea. It is not a set of instructions for an experiment.</p></details>
 </article>` });
 }
 export { plain };

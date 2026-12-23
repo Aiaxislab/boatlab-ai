@@ -72,19 +72,10 @@
       answer: 1,
     },
     play: play,
-    home: {
-      needs: "a cup of water left in the room for 30 minutes, and your two hands. Optional: a thermometer and a small cloth.",
-      steps: [
-        "Dab a few drops of water on the back of one hand. Keep the other hand dry.",
-        "Blow gently on both. Which feels cooler? Guess why before reading on.",
-        "Optional: wrap the tip of a thermometer in a damp room-temperature cloth, fan it for 2 minutes, and compare with the room temperature.",
-      ],
-      safety: "Do this with a grown-up. Never touch pavement or metal that has been in the sun.",
-    },
     explain: {
-      question: "The water was not colder than the room. So why did it feel cool?",
+      question: "Even water as warm as the air cools the street. Why?",
       options: [
-        { text: "Water is always cold", hint: "This water sat in the room, so it was about room temperature. Try again!" },
+        { text: "Water is always cold", hint: "Not this time. Even water as warm as the air cools the ground. Guess again!" },
         { text: "Water takes heat away as it turns into vapor", right: true },
         { text: "Water blocks the heat of the air", hint: "Think about what happens to the drops: after a while, where did they go?" },
       ],

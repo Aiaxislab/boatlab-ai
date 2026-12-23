@@ -23,10 +23,11 @@ for (const x of all) {
   const bad = (m) => errors.push(`${x.s}: ${m}`);
   if (seen.has(x.s)) bad("名前が重複"); seen.add(x.s);
   if (!/^[a-z0-9-]+$/.test(x.s)) bad("名前に使えない文字");
-  for (const k of ["t", "d", "g", "big", "fig", "cap", "st", "mix", "tr", "q", "k", "l"]) if (!x[k]) bad(k + " が無い");
+  for (const k of ["t", "d", "g", "big", "fig", "cap", "st", "mix", "q", "k", "l"]) if (!x[k]) bad(k + " が無い");
   if (x.d.length > 170) bad(`説明文が長い (${x.d.length})`);
   if (x.g[1].length !== 3 || !(x.g[2] in x.g[1])) bad("予想の選択肢がおかしい");
   if (x.st.length !== 4 || x.q.length !== 3) bad("しくみ4つ・問題3つになっていない");
+  if (x.tr) bad("実験の手順（tr）は載せない決まり");
   if (/NaN|undefined/.test(x.fig())) bad("図に NaN か undefined");
 }
 
@@ -75,9 +76,9 @@ for (const x of all) writeFileSync(join(out, "thumbs", x.s + ".svg"), `<svg xmln
 
 const org = { "@context": "https://schema.org", "@type": "WebSite", name: "Guess First", url: SITE + "/", description: "Free picture science lessons for grades 4-8.", publisher: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/" } };
 const list = (xs) => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: xs.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/learn/${x.s}/`, name: x.t })) });
-put("/", shell({ title: "Guess First | Free picture science lessons for grades 4-8", desc: `${all.length} free science lessons with clear diagrams, in the style of Japanese study guides. Guess first, see how it works, try it at home. No sign-up.`, path: "/", main: pages.home(units, all), cfg, ld: [org], scripts: ["lesson"] }));
+put("/", shell({ title: "Guess First | Free picture science lessons for grades 4-8", desc: `${all.length} free science lessons with clear diagrams, in the style of Japanese study guides. Guess first, see how it works, then explain it yourself. No sign-up.`, path: "/", main: pages.home(units, all), cfg, ld: [org], scripts: ["lesson"] }));
 put("/lessons/", shell({ title: `All ${all.length} science lessons with diagrams | Guess First`, desc: "Electricity, magnets, heat, forces, light, sound, chemistry, Earth, space and the body: every free Guess First lesson in one list.", path: "/lessons/", main: pages.lessonsIndex(units, all), cfg, ld: [list(all), crumbs([["Home", "/"], ["All lessons", "/lessons/"]])], scripts: ["lesson"] }));
-for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title}: ${u.lessons.length} picture lessons for grades 4-8 | Guess First`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, home experiments and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
+for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title}: ${u.lessons.length} picture lessons for grades 4-8 | Guess First`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, key words and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
 for (const x of all) put(`/learn/${x.s}/`, lessonPage(x, x.u, all, cfg, photos[x.s]?.html), { images: [`/og/${x.s}.png`, ...(photos[x.s] ? [`/photos/${photos[x.s].name}`] : [])], date: x.date || cfg.date });
 const words = pages.wordsPage(all);
 put("/words/", shell({ title: "Science key words for kids, in plain English | Guess First", desc: `${words.n} science words explained in one short sentence each, with a link to a picture lesson.`, path: "/words/", main: words.html, cfg, ld: [crumbs([["Home", "/"], ["Key words", "/words/"]])] }));

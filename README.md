@@ -4,7 +4,7 @@
 
 ## 子ども向けサイト
 
-100課の教材（12単元）と、遊べるクエスト1本。main にマージすると「サイトを公開」が動き、ページを作って公開します。
+100課の教材（12単元）と、遊べるクエスト1本。しくみの説明だけを載せ、**実験の手順・材料は載せません**（事故を防ぐため。教材に実験の欄を足すと、公開前の点検で止まります）。main にマージすると「サイトを公開」が動き、ページを作って公開します。
 
 | 場所 | 中身 |
 |---|---|
@@ -33,7 +33,7 @@
 
 ### 広告を出すまで
 
-1. 内容を人の目で確かめる。Google は[AIで大量に作っただけのページ](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content)を検索の対象から外すことがある。自分で試した実験の写真や感想を足すと強くなる
+1. 内容を人の目で確かめる。Google は[AIで大量に作っただけのページ](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content)を検索の対象から外すことがある。間違いを直し、日本の暮らしの話や自分の言葉での解説を足すと強くなる
 2. Search Console でサイト全体を[子ども向けと指定する](https://support.google.com/webmasters/answer/3221080)（AdSense の個人向け広告が止まる）
 3. AdSense に申し込み、もらった番号を `config.js` の `client` に入れてマージする。審査用のタグと `ads.txt` は自動で付く。`enabled` はまだ `false`
 4. ヨーロッパ・英国・スイス向けの同意表示が必要か、AdSense の「プライバシーとメッセージ」で確かめる

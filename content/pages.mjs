@@ -7,16 +7,16 @@ export function home(units, all) {
   return `<section class="hero"><div class="in wide two">
   <div><p class="eyebrow">For curious minds in grades 4&ndash;8</p>
   <h1>Guess first.<br>Then see how it works.</h1>
-  <p class="lead">${all.length} free picture lessons in the style of Japanese study guides. One question, one clear diagram, one thing to try at home.</p>
+  <p class="lead">${all.length} free picture lessons in the style of Japanese study guides. One question, one clear diagram, one idea you can explain.</p>
   <a class="btn" href="/lessons/">Pick a lesson</a><a class="btn ghost" href="/learn/${all[0].s}/">Start at Lesson ${all[0].no}</a></div>
   <a class="heroart" href="/learn/${hero.s}/">${svg(hero.fig(), "Cutaway drawing of a kotatsu, a heated Japanese table")}<span>${esc(hero.t)}</span></a>
 </div></section>
 <section class="in wide">
-  <ol class="how"><li><b>Guess</b>Pick an answer before you know it.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Try</b>Test it with things at home.</li><li><b>Explain</b>Hide the key words with the red sheet and say it yourself.</li></ol>
+  <ol class="how"><li><b>Guess</b>Pick an answer before you know it.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Explain</b>Hide the key words with the red sheet and say it yourself.</li></ol>
 </section>
 <section class="in wide"><h2>Good ones to start with</h2><div class="lcards">${pick.slice(0, 8).map(lcard).join("")}</div></section>
 <section class="in wide" id="units"><h2>${units.length} units</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
-<section class="in wide" id="quests"><h2>Play a quest</h2><a class="quest-banner" href="/quests/why-uchimizu/"><b>Why does splashing water cool a street?</b><span>A 15-minute interactive quest about uchimizu, a summer custom in Japan.</span></a></section>
+<section class="in wide" id="quests"><h2>Play a quest</h2><a class="quest-banner" href="/quests/why-uchimizu/"><b>Why does splashing water cool a street?</b><span>A 5-minute interactive quest about uchimizu, a summer custom in Japan.</span></a></section>
 <div class="in wide"><div class="ad-slot" data-ad="home" hidden></div></div>`;
 }
 
@@ -44,10 +44,10 @@ export function wordsPage(all) {
 }
 
 export const quest = `<section class="in quest">
-  <p class="eyebrow">Interactive quest &middot; Water &amp; heat &middot; about 15 minutes</p>
+  <p class="eyebrow">Interactive quest &middot; Water &amp; heat &middot; about 5 minutes</p>
   <h1>Why does splashing water cool a street?</h1>
   <p class="lead">In Japan, people sprinkle water outside their doors on hot summer days. It is called <b>uchimizu</b>. Does it really work?</p>
-  <ol class="steps" aria-label="Quest steps"><li>Guess</li><li>Play</li><li>Try</li><li>Explain</li></ol>
+  <ol class="steps" aria-label="Quest steps"><li>Guess</li><li>Play</li><li>Explain</li></ol>
   <div id="quest" class="panel"><noscript>This quest needs JavaScript. You can also read the lesson <a href="/learn/why-sweat-cools-you/">Why does sweat cool you down?</a></noscript></div>
   <details class="parents"><summary>Notes for grown-ups</summary>
     <p><b>The idea:</b> liquid water needs energy to turn into vapor. It takes much of that heat from whatever it is sitting on, so the surface cools.</p>
@@ -64,11 +64,11 @@ export const simple = (units, all, cfg) => ({
 <h2>Who makes it</h2><p>It is run by <b>AI Axis Lab</b>, a small independent project in Japan.</p>
 <h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale.</p>
 <h2>Found a mistake?</h2><p>We want to fix it. Please <a href="/contact">write to us</a> with the lesson number.</p>`],
-  parents: ["For parents and teachers", "How to use Guess First at home or in class, safety notes, and the standards each unit relates to.", `<h1>For parents and teachers</h1>
+  parents: ["For parents and teachers", "How to use Guess First at home or in class, what it does not include, and the standards each unit relates to.", `<h1>For parents and teachers</h1>
 <p>Guess First is built around one habit: <b>make a prediction before you look up the answer.</b> A wrong guess is a good start, because it gives the explanation something to correct.</p>
-<h2>Ten minutes with one lesson</h2><ol><li>Read the question together and let your child choose A, B or C. Ask why.</li><li>Cover the text and let them explain the diagram.</li><li>Read the steps, then switch on the red sheet to hide key words and say them aloud.</li><li>Do the activity, or save it for the weekend.</li><li>Finish with the three questions.</li></ol>
-<h2>Safety</h2><p>Activities use everyday items, and each has its own safety note. Please stay with your child, especially when something is hot, sharp, electric or made of glass. Electrical activities use one or two AA batteries only, never a wall outlet.</p>
-<h2>US standards</h2><p>These are the Next Generation Science Standards (NGSS) that each unit relates to. This is our own reading, to help you plan.</p>
+<h2>How to use one lesson</h2><ol><li>Read the question together and let your child choose A, B or C. Ask why.</li><li>Cover the text and let them explain the diagram.</li><li>Read the steps, then switch on the red sheet to hide key words and say them aloud.</li><li>Finish with the three questions.</li></ol>
+<h2>No experiments here</h2><p>The lessons explain how things work with words and diagrams. They do not include experiments, and nothing on this site is meant as instructions for one. If a lesson makes your child want to test something, please plan it together with a parent or teacher first. Batteries, wall outlets, flames and chemicals can cause serious injury.</p>
+<h2>US standards</h2><p>These are the Next Generation Science Standards (NGSS) that each unit relates to. This is our own reading, to help you plan. Many of them also ask for hands-on investigation, which this site does not cover.</p>
 <div class="scroll"><table><thead><tr><th>Unit</th><th>Related standards</th></tr></thead><tbody>${units.map((u) => `<tr><td><a href="/units/${u.id}/">${esc(u.title)}</a></td><td>${esc(u.ngss)}</td></tr>`).join("")}</tbody></table></div>
 <p class="muted">NGSS is a registered trademark of WestEd. Neither WestEd nor the lead states and partners that developed the standards were involved in making this site or endorse it.</p>
 <h2>Privacy</h2><p>No accounts and no names. Stamps are saved only in your own browser. See the <a href="/privacy">privacy policy</a>.</p>`],
@@ -82,7 +82,7 @@ export const simple = (units, all, cfg) => ({
 <p class="muted">Updated: December 2026</p>`],
   terms: ["Terms of use", "Terms of use for Guess First.", `<h1>Terms of use</h1>
 <p>By using this site you agree to these terms.</p>
-<h2>Use with a grown-up</h2><p>Activities are for learning. A grown-up should supervise home experiments. You are responsible for doing them safely.</p>
+<h2>For reading and learning</h2><p>The lessons explain ideas. They are not instructions for experiments, repairs or building things, and they are not professional safety or medical advice.</p>
 <h2>No guarantees</h2><p>We try to be accurate, but we cannot guarantee it. Diagrams and mini labs are simplified models, not real measurements. To the extent the law allows, we are not liable for loss or damage from using the site.</p>
 <h2>Content</h2><p>You may use and print the lessons at home and in your own classroom. Please do not republish or sell them without permission.</p>
 <h2>Changes</h2><p>We may change the site or these terms at any time.</p>

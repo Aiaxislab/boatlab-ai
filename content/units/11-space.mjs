@@ -5,7 +5,7 @@ const half = (x, y, r) => O(x, y, r, "#e6e2d4", "#fff", 1) + P(`M${x} ${y - r}A$
 const phase = (x, y, r, k, right = 1) => { const b = r * (1 - 2 * k), s = right ? 1 : -1; return O(x, y, r, k > .98 ? "#f4efdc" : "#4a5068", "#fff", 1) + (k > .02 && k < .98 ? P(`M${x} ${y - r}A${r} ${r} 0 0 ${right ? 1 : 0} ${x} ${y + r}A${Math.abs(b).toFixed(1)} ${r} 0 0 ${(b > 0) === !!right ? 0 : 1} ${x} ${y - r}z`, "#f4efdc") : ""); };
 
 export default {
-  id: "space", title: "Space", icon: "star", color: C.night, blurb: "Seasons, moon phases, tides and stars, explained with lamps, balls and your own shadow.",
+  id: "space", title: "Space", icon: "star", color: C.night, blurb: "Seasons, moon phases, tides and stars, explained with simple pictures seen from space.",
   ngss: "5-ESS1-1, 5-ESS1-2, MS-ESS1-1, MS-ESS1-2, MS-ESS1-3, MS-PS2-4", lessons: [
 { s: "why-we-have-day-and-night", t: "Why is it night in Tokyo when it is day in New York?", l: "4-5", d: "Earth spins like a slow carousel. Learn how one turn makes day, night and time zones, and how fast you are moving now.",
   g: ["You stand on the equator. How fast does Earth's spin carry you?", ["About 17 km/h", "About 170 km/h", "About 1,670 km/h"], 2, "That is faster than a jet airliner. You don't feel it because everything around you moves too."],
@@ -16,7 +16,6 @@ export default {
   n: ["Do the math", "Tokyo is 14 hours ahead of New York in winter. If it is 8 p.m. on Monday in New York, it is 10 a.m. on Tuesday in Tokyo."],
   mix: ["The Sun moves around Earth each day.", "It only looks that way. We are the ones turning, like a rider on a carousel who sees the trees go by."],
   jp: "Japan's name, Nihon, means roughly 'origin of the Sun'. Seen from China, to its west, the Sun rises over Japan.",
-  tr: ["a ball or orange, a flashlight, two stickers", ["Put stickers on opposite sides for Tokyo and New York.", "Darken the room and light the ball from one side.", "Turn it counterclockwise seen from the top. When it is sunrise in one city, what is it in the other?"], "Do not shine the light into eyes."],
   q: [["How long does one rotation of Earth take?", "About 24 hours."], ["How many degrees does Earth turn in 1 hour?", "15°."], ["Why does the Sun rise in the east?", "Because Earth turns toward the east."]],
   k: [["rotation", "spinning around an axis"], ["axis", "the imaginary line that something spins around"]] },
 
@@ -28,7 +27,6 @@ export default {
   st: [["A tilted top", "Earth's *axis* leans by 23.4° and keeps pointing the same way while Earth travels around the Sun."], ["High Sun, strong light", "In summer sunlight comes down steeply, so it is packed onto a small area. In winter it arrives at a slant and spreads out."], ["Long days", "The half that leans toward the Sun also spends more hours in light and has more time to warm up."], ["Opposite halves", "When it is summer in the United States and Japan, it is winter in Australia."]],
   n: ["How much does slant matter?", "Light at 90° fills 1 square meter. At 30° above the horizon, the same light spreads over 2 square meters, so each part gets half as much."],
   mix: ["Leaning toward the Sun brings us closer, and that is why it is warmer.", "The lean changes the distance by a few thousand kilometers out of 150 million. What matters is the angle of the light and the length of the day."],
-  tr: ["a flashlight, graph paper, a pencil", ["Shine straight down from 20 cm and trace the bright spot. Count the squares.", "Keep the distance, tilt the light and trace again.", "The light is the same. Which squares get more of it?"], "Do not shine the light into eyes."],
   q: [["What is the angle of Earth's tilt?", "About 23.4°."], ["Name two reasons why summer is warm.", "Steeper light and longer days."], ["Is it summer in Australia in December?", "Yes."]],
   k: [["orbit", "the path of one object around another in space"], ["tilt", "the lean of Earth's axis"]] },
 
@@ -38,11 +36,10 @@ export default {
   fig: () => bg(C.night) + [62, 108, 172, 218].map((y) => A(328, y, 284, y, C.yel, 3)).join("") + T(300, 262, "sunlight", { ...W, c: C.yel }) + E(150, 140, 100, 92, "none", "#6d7ba6", 1.5, true) + earth(150, 140, 22) + [[250, 140, "1"], [150, 48, "3"], [50, 140, "5"], [150, 232, "7"], [221, 75, "2"]].map(([x, y, t]) => half(x, y, 13) + T(x + (t === "5" ? -26 : t === "1" ? 25 : 0) + (t === "2" ? 24 : 0) + (t === "3" || t === "7" ? 25 : 0), y + 5, t, W)).join("") + T(150, 180, "Earth", W) + T(408, 26, "seen from Earth", { ...W, b: 1 }) + [["1", 0, 1, "new"], ["2", .22, 1, "crescent"], ["3", .5, 1, "first quarter"], ["5", 1, 1, "full"], ["7", .5, 0, "last quarter"]].map(([t, k, r, nm], i) => phase(352, 60 + i * 46, 17, k, r) + TL(375, 65 + i * 46, t + " " + nm, W)).join(""),
   cap: "Left: from above, the side facing the Sun is always lit. Right: how it looks from the Northern Hemisphere.",
   st: [["The Moon makes no light", "Moonlight is sunlight *reflected* from grey rock."], ["Always half lit", "One half faces the Sun. It is bright, wherever the Moon is."], ["Our view changes", "The Moon circles Earth in about a month. When it is between us and the Sun, its bright side faces away: *new moon*. On the far side, we see all of it: *full moon*."], ["Growing and shrinking", "From new to full it is *waxing*. From full to new it is *waning*. One full cycle takes 29.5 days."]],
-  mix: ["The phases are Earth's shadow.", "Look at a half moon: the edge is straight. A round shadow could not make that shape."],
+  mix: ["The phases are Earth's shadow.", "The edge of a half moon is straight. A round shadow could not make that shape."],
   jp: "Tsukimi is moon viewing in autumn, with round white dumplings and pampas grass. The dark patches look like a man in the United States. In Japan people see a rabbit pounding rice cakes.",
-  tr: ["a white ball on a stick, a bright lamp, a dark room", ["Hold the ball at arm's length, a bit above your head, and face the lamp.", "Turn slowly to the left, watching the ball.", "Call out when you see new, half and full."], "Use a lamp that is not too bright to look near."],
   q: [["How much of the Moon does the Sun light?", "Always half."], ["How long is one cycle of phases?", "About 29.5 days."], ["Where is the Moon at full moon?", "On the opposite side of Earth from the Sun."]],
-  k: [["phase", "the shape of the lit part of the Moon that we see"], ["waxing", "growing from new to full"]], ph: "Child in a dark room holding a white ball on a stick at arm's length lit from one side by a lamp, ball half bright and half dark, realistic photo" },
+  k: [["phase", "the shape of the lit part of the Moon that we see"], ["waxing", "growing from new to full"]], ph: "Half moon in a dark blue evening sky with craters visible along the straight edge, realistic photo" },
 
 { s: "how-eclipses-happen", t: "How can the small Moon hide the giant Sun?", l: "4-5", d: "The Sun is 400 times wider than the Moon, and also 400 times farther away. That lucky match gives us total eclipses.",
   g: ["Why isn't there a solar eclipse every new moon?", ["The Moon's orbit is tilted", "The Moon is too small", "Clouds hide it"], 0, "Most months the Moon's shadow passes above or below Earth."],
@@ -51,9 +48,8 @@ export default {
   cap: "Sizes and distances are not to scale.",
   st: [["Solar eclipse", "The Moon passes exactly between the Sun and Earth. People in the narrow dark shadow, the *umbra*, see a total eclipse."], ["A lucky match", "The Moon is 400 times smaller but 400 times closer, so both look the same size in the sky."], ["Lunar eclipse", "Earth passes between the Sun and the Moon. Everybody on the night side can see it."], ["Why the Moon turns red", "Earth's air bends some sunlight into the shadow. Blue has been *scattered* away, so a sunset color lights the Moon."]],
   mix: ["A lunar eclipse is dangerous to look at.", "It is as safe as any full moon. Only the Sun is dangerous to look at."],
-  tr: ["a coin, a large ball or a lamp shade across the room", ["Close one eye. Hold the coin out and move it until it exactly covers the ball.", "Measure both distances and both widths.", "Divide: do the two ratios match?"], "Never look at the Sun without certified eclipse glasses. Sunglasses are not enough. Never use a coin to block the Sun."],
   q: [["Which body is in the middle in a lunar eclipse?", "Earth."], ["At which phase can a solar eclipse happen?", "New moon."], ["Why does the eclipsed Moon look red?", "Red light passes through Earth's air and is bent into the shadow."]],
-  k: [["umbra", "the darkest part of a shadow"], ["eclipse", "one body in space passing into the shadow of another"]], ph: "Group of children wearing cardboard eclipse glasses looking up at the sky in a school field, realistic photo" },
+  k: [["umbra", "the darkest part of a shadow"], ["eclipse", "one body in space passing into the shadow of another"]], ph: "Total lunar eclipse, the full Moon glowing dark red in a starry night sky, realistic photo" },
 
 { s: "why-the-sea-has-tides", t: "Why does the sea go up and down twice a day?", l: "6-8", d: "The Moon stretches the ocean into two bulges, and Earth turns through them. See why there are two, not one.",
   g: ["Where are the high tides?", ["Only on the side facing the Moon", "On the side facing the Moon and the opposite side", "At the poles"], 1, "The near water is pulled most, the far water least. Both sides stretch out."],
@@ -64,7 +60,6 @@ export default {
   n: ["Why tides come later each day", "While Earth turns once, the Moon moves along its orbit. Earth needs about 50 more minutes to catch up, so high tides come about 12 hours 25 minutes apart."],
   mix: ["Spring tides happen in spring.", "They happen about every two weeks, all year. Here 'spring' means to jump up."],
   jp: "At Itsukushima Shrine near Hiroshima, a great red gate seems to float at high tide. At low tide you can walk up to it. The difference can reach about 4 meters.",
-  tr: ["an online tide table for a beach, graph paper, a grown-up", ["Choose a beach and copy the high and low tides for one week.", "Plot height against time.", "Find how much later each high tide comes per day. Is it near 50 minutes?"], "Always check tide times before walking far out on a beach."],
   q: [["Why is there a bulge on the far side?", "The Moon pulls the far water less than it pulls Earth, so the water is left behind."], ["When are tides largest?", "Around new moon and full moon."], ["About how long is it between two high tides?", "About 12 hours 25 minutes."]],
   k: [["tide", "the regular rise and fall of the sea"], ["gravity", "the pull between all things that have mass"]], ph: "Large red torii gate standing in calm sea water at high tide with mountains behind, Japan, realistic photo" },
 
@@ -76,7 +71,6 @@ export default {
   st: [["Throw a ball", "A thrown ball flies forward and falls at the same time. Its path curves down to the ground."], ["Throw it harder", "It lands farther away. But Earth is round, so its surface curves away too."], ["Match the curve", "At about 8 km per second, the ball falls just as much as the ground curves away. It never lands. That is an *orbit*."], ["Floating", "Station and crew fall together, so nothing presses on their feet. We call it *microgravity*, although *gravity* is still strong."]],
   n: ["Around the world in 90 minutes", "The space station moves at about 7.7 km/s along a path of about 42,600 km. 42,600 ÷ 7.7 ≈ 5,530 seconds, or about 92 minutes. The crew sees some 16 sunrises a day."],
   mix: ["Satellites need engines to keep moving.", "Without air there is almost nothing to slow them. Low ones meet a trace of air and need a small push now and then."],
-  tr: ["a paper cup, a pin, water, an outdoor space", ["Make a hole near the bottom of the cup. Cover it with your finger and fill the cup.", "Lift your finger: water flows. Cover it again.", "Now drop the cup into a tub. Does water flow while it falls?"], "Do it outdoors, and pick up the cup and paper."],
   q: [["What force keeps satellites in orbit?", "Earth's gravity."], ["Why do astronauts float?", "They and the station fall together."], ["What would happen to a satellite if gravity were switched off?", "It would fly off in a straight line."]],
   k: [["orbit", "the path of one object around another in space"], ["microgravity", "the floating feeling when everything falls together"]] },
 
@@ -88,7 +82,6 @@ export default {
   st: [["Hot things shine", "A heated iron bar first glows red, then orange, then yellow-white. Stars follow the same rule."], ["Hotter means shorter waves", "A higher temperature moves the brightest part of the glow toward shorter waves, from red toward blue."], ["Where the heat comes from", "In a star's core, hydrogen is squeezed into helium. This *nuclear fusion* releases enormous energy."], ["Big, blue and short-lived", "Heavy stars burn fast and blue for a few million years. Small red ones may last trillions. Our Sun is in the middle, with about 5 billion years to go."]],
   mix: ["The Sun is a ball of fire.", "Fire needs oxygen. The Sun shines by nuclear fusion, a completely different process."],
   jp: "In Japan the Pleiades star cluster is called Subaru. It gave its name to a car maker, whose badge shows six stars, and to a giant Japanese telescope in Hawaii.",
-  tr: ["a clear winter evening, a blanket, a star map", ["Find Orion: three stars in a row make his belt.", "Look at the upper-left star, Betelgeuse, and the lower-right star, Rigel (as seen from the Northern Hemisphere).", "Which is redder? Which one is hotter?"], "Go with a grown-up, dress warmly, and give your eyes 15 minutes to adjust."],
   q: [["Which color of star is coolest?", "Red."], ["What makes stars shine?", "Nuclear fusion in the core."], ["Why do stars twinkle?", "Moving air bends their light back and forth."]],
   k: [["nuclear fusion", "small atomic nuclei joining and releasing energy"], ["star", "a huge ball of hot gas that makes its own light"]], ph: "Night sky with the constellation Orion clearly visible over a dark mountain, reddish Betelgeuse and bluish Rigel, realistic astrophotography" },
 ] };
