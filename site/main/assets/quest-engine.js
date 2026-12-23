@@ -89,8 +89,8 @@ window.GF_run = function (quest) {
       box.appendChild(el("div", quest.stamp, "stamp"));
       box.appendChild(el("p", quest.explain.summary));
       box.appendChild(el("p", "Now say it in your own words to someone at home.", "guess"));
-      var a = el("a", "Back to all quests", "btn");
-      a.href = "/#quests";
+      var a = el("a", "See all lessons", "btn");
+      a.href = "/lessons/";
       box.appendChild(a);
       box.appendChild(button("Play again", function () { guess = null; predict(true); }, "link"));
     }, true);
