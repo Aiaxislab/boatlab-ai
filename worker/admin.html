@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>管理者ダッシュボード</title>
+<title>サーバー管理</title>
 <style>
 :root{--ink:#14181b;--muted:#5d666c;--line:#d5dce3;--bg:#f5f7fa;--card:#fff;--accent:#0b5cad;--navy:#0a2550;--red:#c8102e;--good:#1d7f45;--soft:#e3eefa;--track:#e6ebf0;--warn:#d98a00}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#e8edf2;--muted:#9aa6b1;--line:#2b3540;--bg:#0e141b;--card:#161e27;--accent:#5aa9f0;--navy:#cfe2ff;--red:#ff6b7d;--good:#4cc27e;--soft:#1b2a3c;--track:#243040;--warn:#f0b44c}}
@@ -65,530 +65,51 @@ th.sorted::after{content:" ▼"}th.sorted.asc::after{content:" ▲"}
 </style>
 </head><body>
 <header><div class="in"><h1>管理者ダッシュボード</h1>
-  <nav class="boards" aria-label="ダッシュボードの切り替え"><span class="board on" aria-current="page">競艇（BoatLab AI）</span><a class="board" href="ai2/">BoatLab AI 2</a><a class="board" href="pre/">直前情報</a><span class="board off" title="準備中">オートレース（準備中）</span><a class="board" href="fx/">FX</a></nav>
+  <nav class="boards" aria-label="ダッシュボードの切り替え"><span class="board on" aria-current="page">サーバー管理</span><a class="board" href="fx/">FX</a></nav>
 </div></header>
 <main>
-
-<h2>確率帯ごとの成績</h2>
+<h2>使用量（無料枠に対して）</h2>
 <div class="panel">
-  <div class="row">
-    <span class="lbl">期間</span><span class="seg" id="period"><button data-period="day" class="on">最新の1日</button><button data-period="month">過去1か月</button></span>
-    <span class="lbl">的中率の数え方</span><span class="seg" id="hitby"><button data-hitby="race" class="on">レース数で割る</button><button data-hitby="point">点数で割る</button></span>
-  </div>
-  <div class="kpis" id="band-kpis" style="margin-top:12px"></div>
-  <div class="scroll" id="band-table" style="margin-top:12px"></div>
-  <p class="muted" id="band-note" style="margin-bottom:0"></p>
+  <div id="server">読み込み中…</div>
+  <p class="muted" style="margin-bottom:0">公開サイトのページは回数制限なしで配信されます。Worker の無料枠（1日10万回）を使うのは、この管理画面・FXの要約URL・定期処理などだけです。</p>
 </div>
-
-<h2>設定</h2>
-<div class="panel">
-  <p id="mail-meta" class="muted" style="margin-top:0">読み込み中…</p>
-  <div class="row">
-    <b class="what">毎朝のメール</b>
-    <label>的中確率 <select id="mail-min"></select> 〜 <select id="mail-max"></select></label>
-    <button id="mail-test">今日の分をいま送ってみる</button>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <b class="what">今日の買い目</b>
-    <label>的中確率 <select id="buy-min"></select> 〜 <select id="buy-max"></select></label>
-    <label>1日の上限 <input id="buy-limit" type="text" inputmode="numeric" maxlength="6" size="7" autocomplete="off"> 円</label>
-    <button id="buy-limit-save">上限金額を保存</button>
-  </div>
-  <p class="muted" style="margin-bottom:0">確率は「〜%以上〜%未満」で選びます。例：10%以上〜20%未満で10%台だけ、10%以上〜40%未満で10〜40%。メールは次の朝から（「いま送ってみる」はすぐ）、買い目はすぐ変わります。</p>
-</div>
-
-<h2>今日の買い目（購入用）</h2>
-<div class="panel">
-  <p id="buy-meta" class="muted" style="margin-top:0">読み込み中…</p>
-  <div class="scroll" id="buy-table"></div>
-  <p class="muted" id="buy-skip"></p>
-  <p class="muted" style="margin-bottom:0">確率の範囲に入るレースを締切の早い順に、1日の上限金額に届くまで選んでいます（1レース＝3連単6点×100円＝600円）。購入はテレボートでご自身が行います。「入力した」の印は、このブラウザにだけ記録されます。</p>
-</div>
-
-<h2>そのほか</h2>
-<details>
-  <summary>内訳（会場別・レース別・曜日別・月別など）と各レース一覧</summary>
-  <div class="in">
-    <div class="row">
-      <label>見方 <select id="view"></select></label>
-      <label>期間 <input type="date" id="from"> 〜 <input type="date" id="to"></label>
-      <button class="chip" data-range="all">全期間</button>
-      <button class="chip" data-range="30">直近30日</button>
-      <button class="chip" data-range="7">直近7日</button>
-      <button class="chip" data-range="month">今月</button>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <label>会場 <select id="venue"><option value="">すべて</option></select></label>
-      <label>レース <select id="race"><option value="">すべて</option></select></label>
-      <label>曜日 <select id="week"><option value="">すべて</option></select></label>
-      <label>予想的中確率 <select id="prob"><option value="">すべて</option></select></label>
-    </div>
-    <div class="scroll" id="table" style="margin-top:10px;max-height:560px;overflow-y:auto"></div>
-    <p class="muted" id="table-note"></p>
-    <div class="note">
-    <b>数え方</b>　◎1着率：本命が1着になった割合。◎3着内率：本命が3着以内に入った割合。予想1位的中：一番確率が高いと出した3連単1点が当たった割合。
-    買い目的中率：PDFの3連単6点のどれかが当たった割合。回収率：6点を100円ずつ買ったときの払戻÷購入額（100%超でプラス）。収支：払戻−購入額。
-    3連複：安定策の3点を100円ずつ買ったときの数字。予想的中確率：PDFに載せた「買い目の的中確率」。レース数が10未満の行は薄く表示しています。表の見出しを押すと並べ替えできます。
-    </div>
-  </div>
-</details>
-<details>
-  <summary>AI学習モデル</summary>
-  <div class="in" id="model">読み込み中…</div>
-</details>
-<details>
-  <summary>サイトの守り（一時停止）<span class="muted" id="guard-sum"></span></summary>
-  <div class="in" id="guard">読み込み中…</div>
-</details>
-<details>
-  <summary>容量</summary>
-  <div class="in">
-    <div class="gauges" id="gauges"><div class="panel muted">読み込み中…</div></div>
-    <p class="muted" id="usage-note" style="margin-bottom:0"></p>
-  </div>
-</details>
-<details>
-  <summary>レースごとの成績データ（CSV）</summary>
-  <div class="in">
-    <p id="csv-meta" class="muted" style="margin-top:0">読み込み中…</p>
-    <div class="row">
-      <button class="primary" id="dl">CSVをダウンロード</button>
-      <button class="danger" id="clear">データをクリア</button>
-    </div>
-    <p class="muted" style="margin-bottom:0">毎朝の処理で、前日までに答え合わせできたレースが1行ずつ追加されます。クリアボタンを押すまで消えません（クリアすると、その日より前のレースは二度と追加されません）。</p>
-  </div>
-</details>
+<h2>保存容量（Cloudflare R2）</h2>
+<div class="gauges" id="capacity"><div class="panel muted">読み込み中…</div></div>
+<p class="muted" id="capacity-note"></p>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// 確率の範囲：下限（以上）と上限（未満）の選択肢。0 は下限なし、100 は上限なし
-const minOptions = (choices, cur, max) => choices.map((p) => `<option value="${p}" ${p === cur ? "selected" : ""} ${p >= max ? "disabled" : ""}>${p ? p + "%以上" : "下限なし"}</option>`).join("");
-const maxOptions = (choices, cur, min) => choices.map((p) => `<option value="${p}" ${p === cur ? "selected" : ""} ${p <= min ? "disabled" : ""}>${p === 100 ? "上限なし" : p + "%未満"}</option>`).join("");
-const rangePct = (min, max) => (min > 0 ? `${min}%以上` : "") + (max < 100 ? `${max}%未満` : "") || "すべて";
-const pct = (x) => (x == null || isNaN(x) ? "―" : (x * 100).toFixed(1) + "%");
-const yen = (x) => (x > 0 ? "+" : "") + Math.round(x).toLocaleString() + "円";
-const WEEK = ["月", "火", "水", "木", "金", "土", "日"];
-const VENUES = ["桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","常滑","津","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山","下関","若松","芦屋","福岡","唐津","大村"];
-const jst = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
-const addDays = (iso, n) => jst(new Date(new Date(iso + "T00:00:00+09:00").getTime() + n * 864e5));
-
 function bytes(n) {
   if (n < 1024) return n + " B";
   const u = ["KB", "MB", "GB"]; let i = -1;
   do { n /= 1024; i++; } while (n >= 1024 && i < 2);
   return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + " " + u[i];
 }
+const gauge = (label, value, ratio, note) => `<div class="panel gauge"><div class="k">${label}</div><div class="v">${value}</div><div class="meter"><i class="${ratio >= 0.7 ? "bad" : ratio > 0.5 ? "warn" : ""}" style="width:${Math.min(100, ratio * 100)}%"></i></div><div class="muted">${note}</div></div>`;
+const share = (n, free) => `無料枠 ${free.toLocaleString()}回のうち ${((n / free) * 100).toFixed(1)}%`;
 
-function parseCSV(text) {
-  const rows = []; let row = [], f = "", q = false;
-  text = text.replace(/^﻿/, "");
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"') q = true;
-    else if (c === ",") { row.push(f); f = ""; }
-    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
-    else f += c;
-  }
-  if (f || row.length) { row.push(f); rows.push(row); }
-  return rows.filter((r) => r.length > 1);
-}
-
-let RACES = [], TAB = "prob", SORT = null, MAIL_MIN = 50, MAIL_MAX = 100, PERIOD = "day", HITBY = "race";
-
-function toRaces(rows) {
-  const [head, ...body] = rows;
-  const ix = Object.fromEntries((head || []).map((h, i) => [h, i]));
-  const g = (r, k) => r[ix[k]];
-  return body.map((r) => ({
-    date: g(r, "日付"), week: g(r, "曜日"), jcd: g(r, "場コード"), venue: g(r, "会場"), no: +g(r, "レース"),
-    deadline: g(r, "締切"), result: g(r, "結果"), honmei: g(r, "本命"), top1: g(r, "予想1位"),
-    honmei_win: +g(r, "本命1着"), honmei_top3: +g(r, "本命3着内"), top1_hit: +g(r, "予想1位的中"),
-    buy: g(r, "買い目"), buy_hit: +g(r, "買い目的中"), buy_cost: +g(r, "購入額"), buy_return: +g(r, "払戻"),
-    trio: g(r, "3連複買い目"), trio_result: g(r, "3連複結果"), trio_hit: +g(r, "3連複的中"), trio_cost: +g(r, "3連複購入額"), trio_return: +g(r, "3連複払戻"),
-    prob: g(r, "予想的中確率") ? +g(r, "予想的中確率") / 100 : null,
-    model: g(r, "モデル") || "簡易",
-  }));
-}
-
-function summary(rs) {
-  const n = rs.length, s = (k) => rs.reduce((a, r) => a + r[k], 0);
-  if (!n) return { races: 0 };
-  const bc = s("buy_cost"), br = s("buy_return"), tc = s("trio_cost"), tr = s("trio_return");
-  const ps = rs.filter((r) => r.prob != null);
-  return { races: n, prob_avg: ps.length ? ps.reduce((a, r) => a + r.prob, 0) / ps.length : null, honmei_win: s("honmei_win") / n, honmei_top3: s("honmei_top3") / n, top1_hit: s("top1_hit") / n,
-    buy_hit: s("buy_hit") / n, buy_roi: bc ? br / bc : null, buy_profit: br - bc, trio_hit: s("trio_hit") / n, trio_roi: tc ? tr / tc : null, trio_profit: tr - tc };
-}
-
-function filtered() {
-  const f = $("from").value, t = $("to").value, v = $("venue").value, r = $("race").value, w = $("week").value, p = $("prob").value;
-  return RACES.filter((x) => (!f || x.date >= f) && (!t || x.date <= t) && (!v || x.jcd === v) && (!r || x.no === +r) && (!w || x.week === w) && (!p || (x.prob != null && x.prob * 100 >= +p)));
-}
-
-const COLS = [
-  ["races", "レース数", (v) => v.toLocaleString()],
-  ["prob_avg", "予想的中確率（平均）", "rate"],
-  ["honmei_win", "◎1着率", "rate"], ["honmei_top3", "◎3着内率", "rate"], ["top1_hit", "予想1位的中", "rate"],
-  ["buy_hit", "買い目的中率", "rate"], ["buy_roi", "回収率", "roi"], ["buy_profit", "収支", "yen"],
-  ["trio_hit", "3連複的中率", "rate"], ["trio_roi", "3連複回収率", "roi"],
-];
-function cell(fmt, v) {
-  if (v == null) return `<td class="n">―</td>`;
-  if (typeof fmt === "function") return `<td class="n">${fmt(v)}</td>`;
-  if (fmt === "rate") return `<td class="n">${pct(v)}<span class="bar"><i style="width:${Math.min(100, v * 100)}%"></i></span></td>`;
-  if (fmt === "roi") return `<td class="n ${v >= 1 ? "plus" : ""}">${pct(v)}</td>`;
-  return `<td class="n ${v > 0 ? "plus" : v < 0 ? "minus" : ""}">${yen(v)}</td>`;
-}
-
-const band = (p) => (p == null ? "—" : String(Math.min(9, Math.floor(p * 10))));
-const GROUPS = {
-  prob: ["予想的中確率別", (r) => band(r.prob), (k) => (k === "—" ? "記録なし" : k === "0" ? "10%未満" : k === "9" ? "90%以上" : `${k}0%台`)],
-  venue: ["会場別", (r) => r.jcd, (k, rs) => rs[0].venue],
-  race: ["レース別（1R〜12R）", (r) => String(r.no).padStart(2, "0"), (k) => +k + "R"],
-  week: ["曜日別", (r) => String(WEEK.indexOf(r.week)), (k) => WEEK[+k] + "曜日"],
-  model: ["予想モデル別", (r) => r.model, (k) => (k === "簡易" ? "簡易モデル" : k.replace(/^AI /, "AI学習モデル（") + "学習）")],
-  month: ["月別", (r) => r.date.slice(0, 7), (k) => k.replace("-", "年") + "月"],
-  day: ["日別", (r) => r.date, (k, rs) => `${k.slice(5).replace("-", "/")}（${rs[0].week}）`],
-  venue_race: ["会場×レース", (r) => r.jcd + "-" + String(r.no).padStart(2, "0"), (k, rs) => `${rs[0].venue} ${rs[0].no}R`],
-  list: ["各レース一覧"],
-};
-const DEFAULT_ORDER = { month: -1, day: -1 };
-
-function renderGroup(rs) {
-  const [, keyOf, label] = GROUPS[TAB];
-  const m = new Map();
-  for (const r of rs) { const k = keyOf(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
-  let rows = [...m].map(([k, list]) => ({ k, label: label(k, list), ...summary(list) }));
-  if (SORT) rows.sort((a, b) => ((a[SORT.k] ?? -Infinity) - (b[SORT.k] ?? -Infinity)) * SORT.dir);
-  else rows.sort((a, b) => (a.k < b.k ? -1 : 1) * (DEFAULT_ORDER[TAB] || 1));
-  const head = `<tr><th data-k="">${GROUPS[TAB][0].replace(/別.*$/, "").replace("予想的中確率", "確率帯") || "区分"}</th>${COLS.map(([k, t]) => `<th class="n ${SORT && SORT.k === k ? "sorted" + (SORT.dir > 0 ? " asc" : "") : ""}" data-k="${k}">${t}</th>`).join("")}</tr>`;
-  $("table").innerHTML = `<table>${head}${rows.map((r) => `<tr class="${r.races < 10 ? "few" : ""}"><td>${esc(r.label)}</td>${COLS.map(([k, , f]) => cell(f, r[k])).join("")}</tr>`).join("")}</table>`;
-  $("table-note").textContent = TAB === "prob"
-    ? "「予想的中確率（平均）」と「買い目的中率」が近いほど、予想の確率が当てになっているということです。高い確率帯ほど買い目的中率も高ければ、確率の高いレースを選んで買う意味があります。"
-    : `${rows.length}行`;
-}
-
-const LIST_MAX = 500;
-function renderList(rs) {
-  const rows = [...rs].sort((a, b) => (a.date + a.jcd + String(a.no).padStart(2, "0") < b.date + b.jcd + String(b.no).padStart(2, "0") ? 1 : -1)).slice(0, LIST_MAX);
-  const mark = (x) => (x ? `<span class="hit">○</span>` : "×");
-  $("table").innerHTML = `<table><tr><th>日付</th><th>会場</th><th>R</th><th>締切</th><th>結果</th><th>◎</th><th>◎1着</th><th>◎3着内</th><th>予想1位</th><th>買い目</th><th>的中</th><th class="n">払戻</th><th class="n">収支</th><th>3連複</th><th class="n">3連複収支</th></tr>
-    ${rows.map((r) => `<tr><td>${r.date}（${r.week}）</td><td>${esc(r.venue)}</td><td>${r.no}R</td><td>${esc(r.deadline)}</td><td>${esc(r.result)}</td><td>${esc(r.honmei)}</td>
-      <td>${mark(r.honmei_win)}</td><td>${mark(r.honmei_top3)}</td><td>${esc(r.top1)} ${mark(r.top1_hit)}</td><td class="muted">${esc(r.buy)}</td><td>${mark(r.buy_hit)}</td>
-      <td class="n">${r.buy_return.toLocaleString()}円</td>${cell("yen", r.buy_return - r.buy_cost)}<td>${mark(r.trio_hit)}</td>${cell("yen", r.trio_return - r.trio_cost)}</tr>`).join("")}</table>`;
-  $("table-note").textContent = rs.length > LIST_MAX ? `新しい順に${LIST_MAX}件まで表示（全${rs.length.toLocaleString()}件はCSVで見られます）` : `${rs.length}件`;
-}
-
-// 確率帯ごとの成績（全レース）。3連単6点と3連複3点を別々に、使った金額・戻った金額・収支・回収率を出す
-const BANDS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-const bandLabel = (k) => (k === "—" ? "記録なし" : k === "0" ? "10%未満" : k === "9" ? "90%以上" : `${k}0%台`);
-const md = (iso) => iso.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/");
-function bet(rs, pre) {
-  const v = (r, k) => +r[`${pre}_${k}`] || 0;
-  const cost = rs.reduce((a, r) => a + v(r, "cost"), 0), ret = rs.reduce((a, r) => a + v(r, "return"), 0), hits = rs.reduce((a, r) => a + v(r, "hit"), 0);
-  const points = cost / 100; // 1点100円
-  return { cost, ret, hits, profit: ret - cost, roi: cost ? ret / cost : null, rate: HITBY === "race" ? (rs.length ? hits / rs.length : null) : points ? hits / points : null };
-}
-function renderBands() {
-  const dates = RACES.map((r) => r.date).sort(), last = dates[dates.length - 1];
-  const [dayBtn, monthBtn] = document.querySelectorAll("[data-period]");
-  if (!last) {
-    $("band-kpis").innerHTML = "";
-    $("band-table").innerHTML = `<div class="empty">まだ結果の出たレースはありません（毎朝、前日分をまとめて取り込みます）。</div>`;
-    $("band-note").textContent = "";
-    return;
-  }
-  const from = PERIOD === "day" ? last : addDays(last, -29);
-  dayBtn.textContent = `最新の1日（${md(last)}）`;
-  monthBtn.textContent = `過去1か月（${md(addDays(last, -29))}〜${md(last)}）`;
-  const rs = RACES.filter((r) => r.date >= from && r.date <= last);
-  const t = bet(rs, "buy"), f = bet(rs, "trio");
-  const k = (label, v, sub, c = "") => `<div class="kpi"><div class="k">${label}</div><div class="v ${c}">${v}</div><div class="s">${sub}</div></div>`;
-  const cost = t.cost + f.cost, ret = t.ret + f.ret;
-  const sign = (v) => (v > 0 ? "plus" : v < 0 ? "minus" : "");
-  $("band-kpis").innerHTML = [
-    k("対象レース", rs.length.toLocaleString(), PERIOD === "day" ? `${last} の結果が出た全レース` : `${from} 〜 ${last} の全レース`),
-    k("使った金額（3連単＋3連複）", cost.toLocaleString() + "円", `3連単 ${t.cost.toLocaleString()}円／3連複 ${f.cost.toLocaleString()}円`),
-    k("戻った金額", ret.toLocaleString() + "円", `収支 <span class="${sign(ret - cost)}">${yen(ret - cost)}</span>`),
-    k("回収率", pct(cost ? ret / cost : null), `3連単 ${pct(t.roi)}／3連複 ${pct(f.roi)}`),
-  ].join("");
-  const by = new Map(BANDS.map((b) => [b, []]));
-  for (const r of rs) { const b = band(r.prob); if (!by.has(b)) by.set(b, []); by.get(b).push(r); }
-  if (!by.get("—")?.length) by.delete("—");
-  const cells = (a, n) => !n ? `<td class="n">―</td>`.repeat(5)
-    : `<td class="n"><b>${pct(a.rate)}</b></td><td class="n">${a.cost.toLocaleString()}円</td><td class="n">${a.ret.toLocaleString()}円</td>${cell("yen", a.profit)}${cell("roi", a.roi)}`;
-  const line = (label, xs, cls = "") => `<tr class="${cls || (xs.length < 10 ? "few" : "")}"><td>${label}</td><td class="n">${xs.length.toLocaleString()}</td>${cells(bet(xs, "buy"), xs.length)}${cells(bet(xs, "trio"), xs.length)}</tr>`;
-  const sub = `<th class="n">的中率</th><th class="n">使った</th><th class="n">戻った</th><th class="n">収支</th><th class="n">回収率</th>`;
-  $("band-table").innerHTML = `<table><tr><th rowspan="2">確率帯</th><th rowspan="2" class="n">件数</th><th colspan="5" class="grp">3連単 6点（各100円）</th><th colspan="5" class="grp">3連複 3点（各100円）</th></tr><tr>${sub}${sub}</tr>
-    ${[...by].map(([b, xs]) => line(bandLabel(b), xs)).join("")}${line("合計", rs, "total")}</table>`;
-  $("band-note").textContent = `確率帯は、その朝の予想で出した「買い目（3連単6点）の的中確率」です。的中率は${HITBY === "race" ? "当たったレース数 ÷ レース数" : "当たった点数 ÷ 買った点数（3連単は1レース6点、3連複は3点）"}。件数10未満の帯は薄く表示しています。結果は毎朝、前日分をまとめて取り込みます。`;
-}
-document.querySelectorAll("[data-period]").forEach((b) => (b.onclick = () => { PERIOD = b.dataset.period; document.querySelectorAll("[data-period]").forEach((x) => x.classList.toggle("on", x === b)); renderBands(); }));
-document.querySelectorAll("[data-hitby]").forEach((b) => (b.onclick = () => { HITBY = b.dataset.hitby; document.querySelectorAll("[data-hitby]").forEach((x) => x.classList.toggle("on", x === b)); renderBands(); }));
-
-// 今日の買い目（購入用）。どれを買うかはサーバーで決め、ここでは表示と「入力した」の印だけ
-let BUY = null;
-const doneKey = (d) => "boatlab-buy-done-" + d;
-const readDone = (d) => { try { return new Set(JSON.parse(localStorage.getItem(doneKey(d)) || "[]")); } catch (e) { return new Set(); } };
-const saveDone = (d, set) => { try { localStorage.setItem(doneKey(d), JSON.stringify([...set])); } catch (e) {} };
-async function loadBuy() {
-  try { BUY = await (await fetch("buy", { cache: "no-store" })).json(); } catch (e) { $("buy-meta").textContent = "読み込めませんでした。"; return; }
-  const b = BUY;
-  $("buy-min").innerHTML = minOptions(b.minChoices, b.buyMin, b.buyMax);
-  $("buy-max").innerHTML = maxOptions(b.maxChoices, b.buyMax, b.buyMin);
-  if (document.activeElement !== $("buy-limit")) $("buy-limit").value = b.buyLimit;
-  if (!b.ready) { $("buy-meta").textContent = b.reason; $("buy-table").innerHTML = ""; $("buy-skip").textContent = ""; return; }
-  const done = readDone(b.date);
-  $("buy-meta").innerHTML = b.count
-    ? `<b>${b.date}</b>：的中確率${rangePct(b.buyMin, b.buyMax)}のレースから ${b.count}レース・合計 <b>${b.total.toLocaleString()}円</b>（上限 ${b.buyLimit.toLocaleString()}円）。入力済み ${b.races.filter((r) => done.has(r.jcd + "-" + r.no)).length}／${b.count}`
-    : b.skipped.length
-      ? `<b>${b.date}</b>：上限金額（${b.buyLimit.toLocaleString()}円）では1レース（600円）も買えません。今日は買いません。`
-      : `<b>${b.date}</b>：的中確率${rangePct(b.buyMin, b.buyMax)}のレースはありません（全${b.all}レース）。今日は買いません。`;
-  $("buy-table").innerHTML = b.count ? `<table><tr><th>入力した</th><th>締切</th><th>会場</th><th>R</th><th class="n">的中確率</th><th>式別</th><th>組番（各100円）</th><th class="n">金額</th></tr>
-    ${b.races.map((r) => { const k = r.jcd + "-" + r.no; return `<tr class="${done.has(k) ? "few" : ""}"><td><input type="checkbox" data-buy="${k}" ${done.has(k) ? "checked" : ""} aria-label="${esc(r.venue)}${r.no}Rを入力した"></td><td>${esc(r.deadline)}</td><td>${esc(r.venue)}</td><td>${r.no}R</td><td class="n">${pct(r.prob)}</td><td>3連単</td><td><b>${r.bets.map((x) => x.combo.join("-")).join("　")}</b></td><td class="n">${r.cost.toLocaleString()}円</td></tr>`; }).join("")}</table>` : "";
-  $("buy-skip").textContent = b.skipped.length ? `上限金額に届いたため見送り：${b.skipped.map((r) => `${r.venue}${r.no}R（${pct(r.prob)}）`).join("、")}` : "";
-}
-$("buy-table").onchange = (e) => {
-  const c = e.target.closest("[data-buy]"); if (!c || !BUY) return;
-  const done = readDone(BUY.date);
-  c.checked ? done.add(c.dataset.buy) : done.delete(c.dataset.buy);
-  saveDone(BUY.date, done);
-  loadBuy();
-};
-const saveBuy = async (key, v, msg, el, back) => {
-  if (!confirm(msg)) { el.value = back; return; }
-  const r = await fetch("settings", { method: "POST", headers: { "x-boatlab-admin": "settings", "content-type": "application/json" }, body: JSON.stringify({ [key]: v }) });
-  if (!r.ok) alert("変更できませんでした。上限（〜%未満）は下限（〜%以上）より大きくしてください。");
-  el.blur();
-  await loadBuy();
-};
-$("buy-min").onchange = (e) => saveBuy("buyMin", +e.target.value, `買う範囲を「的中確率${rangePct(+e.target.value, BUY.buyMax)}」に変えます。よろしいですか？`, e.target, BUY.buyMin);
-$("buy-max").onchange = (e) => saveBuy("buyMax", +e.target.value, `買う範囲を「的中確率${rangePct(BUY.buyMin, +e.target.value)}」に変えます。よろしいですか？`, e.target, BUY.buyMax);
-$("buy-limit").oninput = (e) => { e.target.value = e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, "").slice(0, 6); };
-$("buy-limit").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) $("buy-limit-save").click(); };
-$("buy-limit-save").onclick = () => {
-  const el = $("buy-limit"), v = el.value;
-  if (!/^\d{1,6}$/.test(v)) { alert("金額は数字で6桁まで入れてください（例：3000）。"); el.value = BUY.buyLimit; return; }
-  saveBuy("buyLimit", +v, `1日の上限を${(+v).toLocaleString()}円に変えます（締切の早い順に、この金額まで買います）。よろしいですか？`, el, BUY.buyLimit);
-};
-loadBuy();
-
-// サイトの守り：今の状態、今月の使用量、一時停止・再開
-let GUARD = null;
-async function loadGuard() {
-  try { GUARD = await (await fetch("guard", { cache: "no-store" })).json(); } catch (e) { $("guard").innerHTML = `<p class="muted" style="margin:0">読み込めませんでした。</p>`; return; }
-  const g = GUARD, u = g.usage, L = g.limits;
-  const bar = (n, free, stop) => {
-    const p = n / free, c = n >= stop ? "bad" : p > 0.5 ? "warn" : "";
-    return `<div class="meter"><i class="${c}" style="width:${Math.min(100, p * 100)}%"></i></div><div class="muted">${n.toLocaleString()}回／無料枠 ${free.toLocaleString()}回（${(p * 100).toFixed(p < 0.01 ? 3 : 1)}%）・${stop.toLocaleString()}回で自動停止</div>`;
+function showServer(g) {
+  const u = g.usage, L = g.limits;
+  if (!g.analytics) { $("server").innerHTML = `<p class="muted">使用量は表示できません（GitHub の Secrets に CF_ANALYTICS_TOKEN を登録すると表示されます）。</p>`; return; }
+  const err = g.error ? `<p style="color:var(--red)">前回は使用量を読めませんでした：${esc(g.error)}</p>` : "";
+  $("server").innerHTML = (u
+    ? `<div class="gauges">${gauge("今月のR2読み出し", u.month_classB.toLocaleString(), u.month_classB / L.classB.free, share(u.month_classB, L.classB.free))}${gauge("今月のR2書き込み", u.month_classA.toLocaleString(), u.month_classA / L.classA.free, share(u.month_classA, L.classA.free))}${gauge("直近30分のWorker実行", u.recent_requests.toLocaleString(), u.recent_requests / 100000, "1日10万回まで無料")}</div><p class="muted">最終チェック：${new Date(u.checked_at).toLocaleString("ja-JP")}（30分ごと）</p>`
+    : `<p class="muted">まだチェックしていません（30分以内に始まります）。</p>`) + err + `<button id="check">使用量をいま確認する</button>`;
+  $("check").onclick = async () => {
+    $("check").disabled = true;
+    try { showServer(await (await fetch("server", { method: "POST", headers: { "x-boatlab-admin": "server" } })).json()); }
+    catch (e) { alert("できませんでした。ページを開き直してください。"); }
   };
-  const status = g.paused
-    ? `<p style="margin-top:0"><b style="color:var(--red)">一時停止中</b>（${esc(g.paused_at || "")}）：${esc(g.reason || "")}。お客様には「一時停止中」のページが出ています。</p>`
-    : `<p style="margin-top:0"><b style="color:var(--good)">公開中</b></p>`;
-  const usage = !g.analytics
-    ? `<p class="muted">使用量による自動停止は、まだ動いていません（GitHub の Secrets に CF_ANALYTICS_TOKEN を登録すると始まります）。キャッシュとアクセス回数の制限は動いています。</p>`
-    : u
-      ? `<div class="gauges" style="margin:10px 0"><div class="panel gauge"><div class="k">今月のR2読み出し（Class B）</div><div class="v">${u.month_classB.toLocaleString()}</div>${bar(u.month_classB, L.classB.free, L.classB.stopAt)}</div>
-         <div class="panel gauge"><div class="k">今月のR2書き込み（Class A）</div><div class="v">${u.month_classA.toLocaleString()}</div>${bar(u.month_classA, L.classA.free, L.classA.stopAt)}</div>
-         <div class="panel gauge"><div class="k">直近30分</div><div class="v">${u.recent_requests.toLocaleString()}</div><div class="muted">サイトへのアクセス数。R2読み出しは${u.recent_classB.toLocaleString()}回（${L.burstB.toLocaleString()}回で自動停止）</div></div></div>
-         <p class="muted">最終チェック：${new Date(u.checked_at).toLocaleString("ja-JP")}（30分ごと）${g.error ? `。前回のチェックで使用量を読めませんでした：${esc(g.error)}` : ""}</p>`
-      : `<p class="muted">まだ使用量をチェックしていません（30分以内に始まります）。${g.error ? `前回のチェックで使用量を読めませんでした：${esc(g.error)}` : ""}</p>`;
-  $("guard-sum").textContent = g.paused ? "　一時停止中" : "　公開中";
-  $("guard").innerHTML = `${status}${usage}
-    <div class="row">${g.paused ? `<button class="primary" data-guard="resume">サイトを再開する</button>` : `<button class="danger" data-guard="pause">サイトを一時停止する</button>`}${g.analytics ? `<button data-guard="check">使用量をいま確認する</button>` : ""}</div>
-    <p class="muted" style="margin-bottom:0">守り方：PDFはCloudflareの一時保存から返すので、同じPDFを何度開かれてもR2の読み出しは増えません。1つのIPから60秒に${g.rate.limit}回を超えて取りに来たら、しばらく断ります（ふつうの人は届かない回数）。自動で止まったときは、ここから再開するまで止まったままです。</p>`;
 }
-$("guard").onclick = async (e) => {
-  const b = e.target.closest("[data-guard]"); if (!b) return;
-  const action = b.dataset.guard;
-  if (action === "pause" && !confirm("サイトを一時停止します。お客様には「一時停止中」のページが出ます。よろしいですか？")) return;
-  if (action === "resume" && !confirm("サイトを再開します。よろしいですか？")) return;
-  b.disabled = true;
+(async () => {
+  try { showServer(await (await fetch("server", { cache: "no-store" })).json()); }
+  catch (e) { $("server").innerHTML = `<p class="muted">読み込めませんでした。</p>`; }
   try {
-    const r = await fetch("guard", { method: "POST", headers: { "x-boatlab-admin": "guard", "content-type": "application/json" }, body: JSON.stringify({ action }) });
-    if (!r.ok) throw new Error(r.status);
-    if (action !== "check") alert(action === "pause" ? "一時停止しました（1分ほどで全体に反映されます）。" : "再開しました（1分ほどで全体に反映されます）。");
-  } catch (err) { alert("できませんでした。ページを開き直してもう一度試してください。"); }
-  await loadGuard();
-};
-loadGuard();
-
-function render() {
-  const rs = filtered();
-  if (!rs.length) { $("table").innerHTML = `<div class="empty">この条件に当てはまるレースはありません。</div>`; $("table-note").textContent = ""; return; }
-  TAB === "list" ? renderList(rs) : renderGroup(rs);
-}
-
-function setRange(kind) {
-  const today = jst();
-  $("to").value = kind === "all" ? "" : today;
-  $("from").value = kind === "all" ? "" : kind === "month" ? today.slice(0, 8) + "01" : addDays(today, -(+kind));
-  document.querySelectorAll("[data-range]").forEach((b) => b.classList.toggle("on", b.dataset.range === kind));
-  render();
-}
-
-async function loadUsage() {
-  try {
-    const u = await (await fetch("usage", { cache: "no-store" })).json();
-    const g = (label, n, sub) => {
-      const p = n / u.limit, cls = p > 0.9 ? "bad" : p > 0.7 ? "warn" : "";
-      return `<div class="panel gauge"><div class="k">${label}</div><div class="v">${bytes(n)}</div><div class="meter"><i class="${cls}" style="width:${Math.min(100, p * 100)}%"></i></div><div class="muted">無料枠10GBのうち ${(p * 100).toFixed(p < 0.01 ? 3 : 1)}%${sub ? "　" + sub : ""}</div></div>`;
-    };
-    $("gauges").innerHTML = [
-      g("サイト全体", u.total, `（PDF・CSV・データ・ページ）`),
-      g("CSV（レースごとの成績）", u.csv, ""),
-      g("PDF", u.pdf, `${u.pdfFiles}ファイル${u.oldestPdf ? "・" + u.oldestPdf + "から" : ""}`),
-    ].join("");
-    $("mail-meta").textContent = u.mail
-      ? `毎朝6時〜8時半に、買い目の的中確率が${rangePct(u.mailMin, u.mailMax)}のレースだけをメールで送ります（予想ができしだい1日1回）。`
-      : "まだ送り先が設定されていません（GitHub の Secrets に MAIL_TO を登録すると始まります）。";
-    $("mail-test").disabled = !u.mail;
-    MAIL_MIN = u.mailMin; MAIL_MAX = u.mailMax;
-    $("mail-min").innerHTML = minOptions(u.mailChoices, u.mailMin, u.mailMax);
-    $("mail-max").innerHTML = maxOptions(u.mailMaxChoices, u.mailMax, u.mailMin);
-    $("usage-note").textContent = `内訳：PDF ${bytes(u.pdf)}／CSV ${bytes(u.csv)}／公開データ ${bytes(u.data)}／ページ ${bytes(u.site)}${u.ml ? "／AI学習データ " + bytes(u.ml) : ""}${u.other ? "／その他 " + bytes(u.other) : ""}。PDFは30日たつと自動で消えます。Cloudflare R2 の無料枠は10GBまでです。`;
-  } catch (e) {
-    $("gauges").innerHTML = `<div class="panel muted">容量を読み込めませんでした。</div>`;
-  }
-}
-
-async function loadRaces() {
-  try {
-    const r = await fetch("races.csv", { cache: "no-store" });
-    if (!r.ok) throw new Error(r.status);
-    const text = await r.text();
-    RACES = text ? toRaces(parseCSV(text)) : [];
-    const from = r.headers.get("x-cleared-from");
-    const dates = RACES.map((x) => x.date).sort();
-    $("csv-meta").textContent = RACES.length
-      ? `${RACES.length.toLocaleString()}レース分を記録中（${dates[0]} 〜 ${dates[dates.length - 1]}）。${from ? from + " にクリアしました。" : ""}`
-      : `まだ記録がありません。${from ? from + " にクリアしました。翌朝から" + from + "以降のレースが追加されます。" : "翌朝の処理から記録が始まります。"}`;
-    const used = new Set(RACES.map((x) => x.jcd));
-    $("venue").innerHTML = `<option value="">すべて</option>` + VENUES.map((n, i) => [String(i + 1).padStart(2, "0"), n]).filter(([c]) => used.has(c)).map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
-  } catch (e) {
-    $("csv-meta").textContent = "CSVを読み込めませんでした。";
-  }
-  renderBands();
-  render();
-}
-
-$("race").innerHTML += Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}R</option>`).join("");
-$("week").innerHTML += WEEK.map((w) => `<option value="${w}">${w}曜日</option>`).join("");
-$("prob").innerHTML += [30, 40, 50, 60, 70].map((p) => `<option value="${p}">${p}%以上</option>`).join("");
-$("view").innerHTML = Object.entries(GROUPS).map(([k, [t]]) => `<option value="${k}" ${k === TAB ? "selected" : ""}>${t}</option>`).join("");
-$("view").onchange = (e) => { TAB = e.target.value; SORT = null; render(); };
-$("table").onclick = (e) => {
-  const th = e.target.closest("th[data-k]"); if (!th || TAB === "list") return;
-  const k = th.dataset.k;
-  SORT = !k ? null : SORT && SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: -1 };
-  render();
-};
-document.querySelectorAll("[data-range]").forEach((b) => (b.onclick = () => setRange(b.dataset.range)));
-["from", "to", "venue", "race", "week", "prob"].forEach((id) => ($(id).onchange = () => { if (id === "from" || id === "to") document.querySelectorAll("[data-range]").forEach((b) => b.classList.remove("on")); render(); }));
-$("dl").onclick = () => { location.href = "races.csv?dl=1"; };
-const saveMail = async (e, key) => {
-  const v = +e.target.value, min = key === "mailMin" ? v : MAIL_MIN, max = key === "mailMax" ? v : MAIL_MAX, back = key === "mailMin" ? MAIL_MIN : MAIL_MAX;
-  if (!confirm(`メールで送る範囲を「的中確率${rangePct(min, max)}のレース」に変えます。よろしいですか？`)) { e.target.value = back; return; }
-  const r = await fetch("settings", { method: "POST", headers: { "x-boatlab-admin": "settings", "content-type": "application/json" }, body: JSON.stringify({ [key]: v }) });
-  if (!r.ok) { alert("変更できませんでした。上限（〜%未満）は下限（〜%以上）より大きくしてください。"); e.target.value = back; return; }
-  await loadUsage();
-};
-$("mail-min").onchange = (e) => saveMail(e, "mailMin");
-$("mail-max").onchange = (e) => saveMail(e, "mailMax");
-$("mail-test").onclick = async () => {
-  $("mail-test").disabled = true;
-  try {
-    const r = await (await fetch("mail-test", { method: "POST", headers: { "x-boatlab-admin": "mail" } })).json();
-    alert(r.ok ? `${r.date} の予想で送りました（${r.count}レース）。メールを確認してください。` : r.reason);
-  } catch (e) {
-    alert("送れませんでした。ページを開き直してもう一度試してください。");
-  }
-  $("mail-test").disabled = false;
-};
-$("clear").onclick = async () => {
-  const ans = prompt("レースごとの成績データをすべて消します。元に戻せません。\n先にCSVをダウンロードしておくことをおすすめします。\n\n消す場合は「クリア」と入力してください。");
-  if (ans === null) return;
-  if (ans.trim() !== "クリア") { alert("「クリア」と入力されなかったので、消していません。"); return; }
-  const r = await fetch("clear", { method: "POST", headers: { "x-boatlab-admin": "clear" } });
-  if (!r.ok) { alert("クリアできませんでした。ページを開き直してもう一度試してください。"); return; }
-  alert("クリアしました。");
-  await Promise.all([loadRaces(), loadUsage()]);
-};
-
-// AI学習モデルの状態と、今の簡易モデルとの比べ方
-const W_NAMES = { nat: "全国勝率", nat2: "全国2連率", loc: "当地勝率（全国との差）", loc2: "当地2連率（全国との差）", loc_none: "当地初出走", motor: "モーター2連率", boat: "ボート2連率", age: "年齢", weight: "体重", A1: "級別A1", A2: "級別A2", B2: "級別B2", st: "今節の平均ST（遅いほど）", st_none: "今節初戦" };
-// 確率の補正（毎週の学習で、検証期間の「言った確率と実際」のずれから作る）
-function calibHtml(c, p) {
-  const info = c.calib;
-  if (!info) return "";
-  if (!info.used) return `<p class="muted">確率の補正：今週は使っていません（${esc(info.reason || "補正しても当てにならなかったため")}）。</p>`;
-  const cal = c.ml_cal ? c.ml_cal.bands : [];
-  return `<h3 style="font-size:14px;margin:14px 0 6px">確率の補正（使用中）</h3>
-    <p class="muted" style="margin-top:0">上の表のずれを使って、毎朝の予想と締切5分前の確率を補正しています。補正後は次のとおりです（検証期間）。</p>
-    <div class="scroll"><table style="min-width:0"><tr><th>買い目の的中確率（補正後）</th><th class="n">レース数</th><th class="n">予想した確率（平均）</th><th class="n">実際の的中率</th></tr>
-    ${cal.map((x) => `<tr class="${x.races < 10 ? "few" : ""}"><td>${x.band}%台</td><td class="n">${x.races.toLocaleString()}</td><td class="n">${p(x.said)}</td><td class="n">${p(x.hit)}</td></tr>`).join("")}
-    </table></div>`;
-}
-// 直前モデル（展示タイム・進入を足したモデル。締切5分前に使う）
-function preHtml(pre, p, ex) {
-  if (!pre) return "";
-  if (!pre.check) return `<h3 style="font-size:14px;margin:14px 0 6px">直前モデル</h3><p class="muted" style="margin-top:0">まだ学習できていません（${esc(pre.reason || "")}）。</p>`;
-  const a = pre.check.pre, b = pre.check.morning;
-  const row = (t, k, f) => `<tr><td>${t}</td><td class="n ${a[k] > b[k] ? "plus" : ""}">${f(a[k])}</td><td class="n">${f(b[k])}</td></tr>`;
-  const w = pre.main_weights || {};
-  return `<h3 style="font-size:14px;margin:14px 0 6px">直前モデル：${pre.adopted ? "採用中" : "不採用"}</h3>
-    <p class="muted" style="margin-top:0">朝の情報に展示タイムと進入コースを足して学習したモデルです（${pre.data.races.toLocaleString()}レース）。採用中は、締切5分前の確率（「直前情報」タブとBoatLab AI 2）に使います。検証期間 ${pre.check.races.toLocaleString()}レースでの比較：</p>
-    <div class="scroll"><table style="min-width:0"><tr><th>比べた項目</th><th class="n">直前モデル</th><th class="n">朝のモデル</th></tr>
-    ${row("実際の3連単に付けていた確率（平均的な値）", "tri_logp", ex)}
-    ${row("◎1着率", "honmei_win", p)}
-    ${row("買い目（6点）的中率", "buy_hit", p)}
-    ${row("回収率（6点を100円ずつ）", "buy_roi", p)}
-    </table></div>
-    ${"exh" in w ? `<p class="muted">重み：展示タイム ${w.exh.toFixed(3)}（マイナスほど「速い艇が強い」）${"moved" in w ? `、枠なりでない進入 ${w.moved.toFixed(3)}` : ""}</p>` : ""}`;
-}
-async function loadModel() {
-  let m = null;
-  try { m = await (await fetch("model", { cache: "no-store" })).json(); } catch (e) {}
-  if (!m) {
-    $("model").innerHTML = `<p class="muted" style="margin:0">まだ学習していません。毎週月曜3時に GitHub の「AIモデルの学習」が動きます（Actions から手動でも動かせます）。学習が終わるまでは、今までの簡易モデル（手で決めた重み）で予想します。</p>`;
-    return;
-  }
-  const c = m.check, a = c.ml, b = c.base;
-  const row = (t, k, f, better) => {
-    const x = a[k], y = b[k], win = better === "high" ? x > y : x < y;
-    return `<tr><td>${t}</td><td class="n ${win ? "plus" : ""}">${f(x)}</td><td class="n">${f(y)}</td></tr>`;
-  };
-  const p = (x) => pct(x);
-  const ex = (x) => pct(Math.exp(x));
-  const weights = Object.entries(m.main_weights || {}).filter(([k]) => W_NAMES[k]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
-  $("model").innerHTML = `
-    <p style="margin-top:0"><b>${m.adopted ? "採用中" : "不採用（簡易モデルのまま）"}</b>　${esc(m.trained_at)} に学習。
-    学習に使ったレース：${m.data.races.toLocaleString()}（${m.data.since}〜${m.data.until}）。調整した項目：${m.n_weights}個。</p>
-    <p class="muted">学習に使っていない直近の${c.races.toLocaleString()}レース（${c.since}〜${c.until}）で、今の簡易モデルと当たり具合を比べました。下の「実際の結果に付けていた確率」が高いほど良いモデルで、これが簡易モデルより高いときだけ採用します。</p>
-    <div class="scroll"><table style="min-width:0"><tr><th>比べた項目</th><th class="n">AI学習モデル</th><th class="n">簡易モデル</th></tr>
-    ${row("実際の3連単に付けていた確率（平均的な値）", "tri_logp", ex, "high")}
-    ${row("実際の1着艇に付けていた確率（平均的な値）", "win_logp", ex, "high")}
-    ${row("◎1着率", "honmei_win", p, "high")}
-    ${row("買い目（6点）的中率", "buy_hit", p, "high")}
-    ${row("回収率（6点を100円ずつ）", "buy_roi", p, "high")}
-    </table></div>
-    <h3 style="font-size:14px;margin:14px 0 6px">確率は当てになるか（AI学習モデル・検証期間）</h3>
-    <div class="scroll"><table style="min-width:0"><tr><th>買い目の的中確率</th><th class="n">レース数</th><th class="n">予想した確率（平均）</th><th class="n">実際の的中率</th></tr>
-    ${a.bands.map((x) => `<tr class="${x.races < 10 ? "few" : ""}"><td>${x.band}%台</td><td class="n">${x.races.toLocaleString()}</td><td class="n">${p(x.said)}</td><td class="n">${p(x.hit)}</td></tr>`).join("")}
-    </table></div>
-    ${calibHtml(c, p)}
-    ${preHtml(m.pre, p, ex)}
-    <h3 style="font-size:14px;margin:14px 0 6px">学習した重み（主なもの）</h3>
-    <p class="muted" style="margin-top:0">プラスはその値が平均より高い艇ほど強い、マイナスは弱いという意味です。ほかに、場ごとのコースの有利さと、風・波・潮での変わり方を学習しています。</p>
-    <div class="scroll"><table style="min-width:0"><tr><th>項目</th><th class="n">重み</th></tr>
-    ${weights.map(([k, v]) => `<tr><td>${W_NAMES[k]}</td><td class="n ${v > 0 ? "plus" : "minus"}">${v > 0 ? "+" : ""}${v.toFixed(3)}</td></tr>`).join("")}
-    </table></div>`;
-}
-loadModel();
-
-setRange("all");
-loadUsage();
-loadRaces();
+    const c = await (await fetch("capacity", { cache: "no-store" })).json();
+    $("capacity").innerHTML = gauge("保存しているデータ", bytes(c.total), c.total / c.limit, `無料枠10GBのうち ${((c.total / c.limit) * 100).toFixed(2)}%`);
+    $("capacity-note").textContent = `内訳：FXの記録 ${bytes(c.fx)}／その他（停止した競艇の過去データなど） ${bytes(c.other)}`;
+  } catch (e) { $("capacity").innerHTML = `<div class="panel muted">読み込めませんでした。</div>`; }
+})();
 </script>
 </body></html>
