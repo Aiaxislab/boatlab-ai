@@ -8,7 +8,7 @@
 |---|---|
 | `site/main/` | 公開ページ。ここにあるファイルは誰でも見られます（FXや管理用のものは置かない） |
 | `site/main/assets/quests.js` | トップに並ぶクエスト一覧 |
-| `site/main/assets/quest-engine.js` | 予想→実験→家で試す→説明→スタンプの共通部品 |
+| `site/main/assets/quest-engine.js` | 予想→画面の中の動く図→説明→スタンプの共通部品 |
 | `site/main/assets/uchimizu.js` | クエスト1の中身 |
 | `site/main/assets/config.js` | 広告の設定（初期は無効） |
 

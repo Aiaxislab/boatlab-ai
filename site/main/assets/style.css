@@ -28,7 +28,7 @@ button.link{background:none;border:0;color:var(--water);text-decoration:underlin
 a.qcard:hover,a.qcard:focus-visible{border-color:var(--water)}
 .qcard span{font-size:12px;color:var(--muted)}.qcard h3{margin:6px 0 14px;font-size:18px;line-height:1.35}.qcard b{margin-top:auto;color:var(--water);font-size:14px}
 .qcard.soon{opacity:.6;border-style:dashed}.qcard.soon b{color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:20px 0 12px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0;margin:20px 0 12px}
 .steps li{border-top:6px solid var(--line);font-size:13px;color:var(--muted);padding-top:4px}
 .steps li.now{border-color:var(--shu);color:var(--ink);font-weight:700}.steps li.done{border-color:var(--water)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 18px 20px}
@@ -44,8 +44,7 @@ svg .grid{stroke:var(--line)}
 svg .dry{stroke:var(--shu);stroke-width:2;stroke-dasharray:5 4}
 svg .wet{fill:none;stroke:var(--water);stroke-width:4;stroke-linejoin:round}
 .result{font-weight:700}
-.guess,.safety,.parents{background:var(--soft);border-radius:12px;padding:10px 14px}
-.safety{background:#fdf0e6}
+.guess,.parents{background:var(--soft);border-radius:12px;padding:10px 14px}
 .feedback{color:var(--shu);font-weight:700;min-height:1.7em}
 .stamp{display:inline-block;border:4px double var(--shu);color:var(--shu);border-radius:16px;padding:14px 22px;font-size:22px;font-weight:800;transform:rotate(-3deg);margin:8px 0}
 .parents{margin-top:18px}.parents summary{font-weight:700;cursor:pointer}
