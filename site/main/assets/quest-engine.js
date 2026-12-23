@@ -1,4 +1,4 @@
-// クエスト共通の進行（予想 → ミニ実験 → 家で試す → 理由を説明 → スタンプ）。
+// クエスト共通の進行（予想 → 画面の中の動く図 → 理由を説明 → スタンプ）。
 // 新しいクエストは GF_run({...}) にデータと play(box) を渡すだけで作れる。入力内容はどこにも送らない
 window.GF_run = function (quest) {
   var root = document.getElementById("quest");
@@ -39,11 +39,11 @@ window.GF_run = function (quest) {
     }, moved);
   }
   function play() {
-    show(1, "Test it in the mini lab", function (box) {
+    show(1, "See what the model shows", function (box) {
       box.appendChild(el("p", "Your guess: " + quest.predict.options[guess], "guess"));
       var lab = el("div");
       box.appendChild(lab);
-      var next = button("Next: try it at home", tryIt);
+      var next = button("Next: explain why", explain);
       next.disabled = true;
       quest.play(lab, function () {
         next.disabled = false;
@@ -51,22 +51,11 @@ window.GF_run = function (quest) {
       box.appendChild(next);
     }, true);
   }
-  function tryIt() {
-    show(2, "Try it at home", function (box) {
-      box.appendChild(el("p", guess === quest.predict.answer
-        ? "Your guess matched the mini lab. Now check the idea with real things."
-        : "The mini lab showed something different from your guess. That is how discoveries start!"));
-      box.appendChild(el("p", "You need: " + quest.home.needs));
-      var ol = el("ol");
-      quest.home.steps.forEach(function (s) { ol.appendChild(el("li", s)); });
-      box.appendChild(ol);
-      box.appendChild(el("p", quest.home.safety, "safety"));
-      box.appendChild(button("I tried it", explain));
-      box.appendChild(button("I will try it later", explain, "link"));
-    }, true);
-  }
   function explain() {
-    show(3, "Explain why", function (box) {
+    show(2, "Explain why", function (box) {
+      box.appendChild(el("p", guess === quest.predict.answer
+        ? "Your guess matched the model."
+        : "The model showed something different from your guess. That is how discoveries start!"));
       box.appendChild(el("p", quest.explain.question));
       var msg = el("p", "", "feedback");
       msg.setAttribute("role", "status");
@@ -85,7 +74,7 @@ window.GF_run = function (quest) {
       s[quest.id] = true;
       localStorage.setItem("gf-stamps", JSON.stringify(s));
     } catch (e) {}
-    show(4, "You earned a stamp!", function (box) {
+    show(3, "You earned a stamp!", function (box) {
       box.appendChild(el("div", quest.stamp, "stamp"));
       box.appendChild(el("p", quest.explain.summary));
       box.appendChild(el("p", "Now say it in your own words to someone at home.", "guess"));
