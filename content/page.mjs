@@ -57,14 +57,15 @@ ${ld.map(json).join("\n")}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>${TAGLINE}</small></span></a>
-  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>
+  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>${cfg.books ? `
+  <a class="booktab" href="/books/">Our Books</a>` : ""}
 </div></header>
 <main id="main">
 ${main}
 </main>
 ${hasAdZone(path) ? `<aside class="ad-zone" aria-label="Advertisements" hidden></aside>
 ` : ""}<footer><div class="in">
-  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
+  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our Books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
   <p class="note">For general reference only. The pages are made with the help of AI and may contain mistakes, so please check anything important with another source. <a href="/terms">Terms of use</a></p>
   <p>&copy; Jitsuyo Learning Institute</p>
 </div></footer>

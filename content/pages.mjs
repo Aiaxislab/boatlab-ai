@@ -26,13 +26,13 @@ export function home(units, all) {
 <section class="in wide" id="science"><h2>Everyday questions, explained</h2>${cards("why-the-sky-is-blue", "what-causes-lightning", "why-you-stay-in-a-roller-coaster-loop", "why-you-lurch-when-a-bus-stops", "why-leaves-change-color", "why-salt-melts-ice", "how-hurricanes-get-power", "do-heavy-things-fall-faster")}
 <p><a class="btn" href="/lessons/">See all ${all.length} science lessons</a></p></section>
 ${math.homeSection()}
+${books.homeSection()}
 <section class="in wide"><h2>How a lesson works</h2>
   <ol class="how"><li><b>Guess</b>Pick an answer before you know it. A wrong guess is a fine start.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Explain</b>Hide the key words with the red sheet, a trick from Japanese study guides, and say it yourself.</li></ol>
 </section>
 <section class="in wide" id="units"><h2>Science by topic</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
 <section class="in wide" id="quests"><h2>A little science from Japan</h2><p>How do you stay warm at a table, or cool down a whole street? Some answers from daily life in Japan.</p>${cards("how-a-kotatsu-keeps-you-warm", "why-pagodas-survive-earthquakes", "how-maglev-trains-float", "how-a-furoshiki-carries-a-bottle")}
-<a class="quest-banner" href="/quests/why-uchimizu/"><b>Play a quest: why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>
-${books.homeSection()}`;
+<a class="quest-banner" href="/quests/why-uchimizu/"><b>Play a quest: why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>`;
 }
 
 export const lessonsIndex = (units, all) => `<section class="in wide">
@@ -94,7 +94,7 @@ ${math.parentsSection()}
 <h2>Counting visits</h2><p>We want to know how many visits the site gets and which topics people like, so that we can decide what to write next. For this we use Cloudflare Web Analytics. It gives us totals only, such as visits per page, country, type of device and browser, and the site a visit came from.</p>
 <ul><li>We look at readers as a whole, never at one person. We do not try to find out who you are.</li><li>We do not build profiles of your interests or follow you on other sites.</li><li>We do not ask for your age or guess it.</li><li>Cloudflare states that it does not use cookies or browser storage for these counts and does not track people over time by IP address. Read <a href="https://blog.cloudflare.com/privacy-first-web-analytics">how Cloudflare describes it</a>.</li></ul>
 <h2>Ads</h2>${cfg.adsOn ? `<p>This site shows ads from Google AdSense, which help keep it free. They appear in one separate area marked &ldquo;Advertisements&rdquo;, below the end of a page and never inside a lesson. We ask Google to treat every ad request as child-directed and to send only non-personalized ads. Google states that personalized advertising and remarketing are then turned off.</p><p>To show and measure ads, Google may still use cookies or similar identifiers, for example to limit how often an ad appears, to count ads in total and to prevent fraud. Google explains this at <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>. A grown-up can block or delete cookies in the browser settings.</p>` : `<p>This site currently shows no ads from other companies. If that changes, we will update this page first. Any ads would be requested as child-directed, without interest-based targeting, and kept in one marked area below the end of a page.</p>`}
-${cfg.books ? `<p>The page <a href="/books/">Our books</a> advertises books by the makers of this site. Its links open Amazon.com, which has its own privacy policy. We do not receive information about who clicks or buys.</p>` : ""}
+${cfg.books ? `<p>The page <a href="/books/">Our Books</a> advertises books by the makers of this site. Its links open Amazon.com, which has its own privacy policy. We do not receive information about who clicks or buys.</p>` : ""}
 <h2>Questions from parents</h2><p>Write to <a href="mailto:ohmizuao.artemis@gmail.com">ohmizuao.artemis@gmail.com</a> with "Privacy" in the subject line. We respond to requests about a child's personal information. Depending on where you live, the law may give you further rights, such as the right to complain to your data protection authority.</p>
 <p class="muted">Updated: December 2026</p>`],
   terms: ["Terms of use", `Terms of use for ${NAME}.`, `<h1>Terms of use</h1>
