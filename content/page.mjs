@@ -26,6 +26,10 @@ const FACE = {
 // 検索結果で切れないよう、長い題名にはサイト名を付けない（サイト名は検索結果に別に出る）
 const headTitle = (t) => { const s = `${t} | ${NAME}`; return t.includes(NAME) || s.length > 65 ? t : s; };
 
+// 広告ゾーンは1ページに1か所。学びの内容（main）がすべて終わったあと、フッターの前にだけ置く。
+// 画面を操作するクエスト、案内・規約・問い合わせ、本のページには置かない
+const hasAdZone = (path) => path === "/" || /^\/(learn|units|lessons|words|math)\//.test(path);
+
 export function shell({ title, desc, path, main, cfg, ld = [], og, scripts = [], noindex }) {
   const url = SITE + path, img = SITE + (og || "/og/home.png");
   return `<!doctype html>
@@ -57,7 +61,8 @@ ${ld.map(json).join("\n")}
 <main id="main">
 ${main}
 </main>
-<footer><div class="in">
+${hasAdZone(path) ? `<aside class="ad-zone" aria-label="Advertisements" hidden></aside>
+` : ""}<footer><div class="in">
   <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
   <p class="note">For general reference only. The pages are made with the help of AI and may contain mistakes, so please check anything important with another source. <a href="/terms">Terms of use</a></p>
   <p>&copy; Jitsuyo Learning Institute</p>
@@ -96,7 +101,6 @@ ${x.n ? `<section class="sec math"><h2>${esc(x.n[0])}</h2><p>${rich(x.n[1])}</p>
 <div class="say">${FACE.ren}<p><b>Ren</b>${esc(x.mix[0])}</p></div>
 <div class="say me">${FACE.drop}<p><b>Shizuku</b>${esc(x.mix[1])}</p></div></section>
 ${x.jp ? `<aside class="japan"><h2>Japan notebook</h2><p>${esc(x.jp)}</p></aside>` : ""}
-<div class="ad-slot" data-ad="lesson" hidden></div>
 <section class="sec check"><h2>Check yourself</h2>${x.q.map(([q, a], i) => `<details><summary>Q${i + 1}. ${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
 <section class="sec"><h2>Key words</h2><dl class="words">${x.k.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>`;
 }
@@ -113,7 +117,6 @@ export function lessonPage(x, u, all, cfg, photo) {
 ${lessonBody(x, u, { photo })}
 <p class="stampbox"><button type="button" class="btn" data-stamp hidden>I can explain this. Stamp it!</button></p>
 <nav class="pn" aria-label="Previous and next lesson">${prev ? `<a href="/learn/${prev.s}/"><small>Previous</small>${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="/learn/${next.s}/"><small>Next</small>${esc(next.t)}</a>` : "<span></span>"}</nav>
-<div class="ad-slot" data-ad="lessonEnd" hidden></div>
 <section><h2>More from ${esc(u.title)}</h2><div class="lcards">${rel.map(lcard).join("")}</div></section>
 <details class="parents"><summary>For parents and teachers</summary><p>School topics in this unit: ${esc(u.topics)}. Ask your child to explain the diagram out loud without reading the text. Quiz answers are on this page. You may print it for your own class.</p></details>
 </article>` });

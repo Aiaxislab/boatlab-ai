@@ -34,7 +34,6 @@ ${x.clues ? `<div class="scroll"><table class="clues"><thead><tr><th>Clue words<
 ${x.ex.length ? `<section class="sec"><h2>${x.ex.length} worked examples</h2>${x.ex.map((e, i) => `<div class="example"><h3>Example ${i + 1} ${age(e.age)}</h3><p>${esc(e.q)}</p>${figure(e.fig)}${steps(e.steps)}<p class="a">Answer: ${esc(e.a)}</p><p class="tip"><b>For parents:</b> ${esc(e.tip)}</p></div>`).join("")}</section>` : ""}
 <section class="sec"><h2>Remember, and watch out</h2><div class="ways"><div><h3>Remember</h3>${ul(x.remember)}</div><div><h3>Common mistakes</h3>${ul(x.watch)}</div></div></section>
 ${x.romaji ? `<aside class="japan"><h2>Japan notebook</h2><p>In Japan this kind of problem is called <b>${esc(x.romaji)}</b> (<span lang="ja">${esc(x.kanji)}</span>), or ${esc(x.mean)}. Students often meet it in <i>juku</i>, the classes many of them take after school.</p></aside>` : ""}
-<div class="ad-slot" data-ad="lesson" hidden></div>
 ${x.quick.length ? `<section class="sec check"><h2>Quick check</h2>${x.quick.map(([q, a], i) => `<details><summary>Q${i + 1}. ${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>` : ""}
 ${practice(x)}`;
 }
@@ -50,7 +49,6 @@ function lessonPage(x, cfg) {
 ${mathBody(x)}
 <p class="stampbox"><button type="button" class="btn" data-stamp hidden>I can draw this one. Stamp it!</button></p>
 <nav class="pn" aria-label="Previous and next lesson">${prev ? `<a href="${url(prev)}"><small>Previous</small>${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="${url(next)}"><small>Next</small>${esc(next.t)}</a>` : "<span></span>"}</nav>
-<div class="ad-slot" data-ad="lessonEnd" hidden></div>
 <section><h2>More math lessons</h2><div class="lcards">${rel.map(mcard).join("")}</div></section>
 <details class="parents"><summary>For parents and teachers</summary><p>School topics: ${esc(x.topics)}. Ask &ldquo;Can you draw it?&rdquo; before &ldquo;What is the answer?&rdquo; The ages are only a suggestion. You may print this page for your own home or class.</p></details>
 </article>` });
@@ -67,7 +65,6 @@ const hub = () => `<section class="in wide">
 <p>If you have used <b>bar models</b> or <b>tape diagrams</b> at school, some of the pictures will look familiar. These lessons are our own, written for this site.</p>
 <h2>How to use the lessons</h2><ol><li>Make a guess before you read the explanation.</li><li>Follow the worked examples and find each number in the picture.</li><li>Solve the practice problems on paper. Every problem shows a suggested age.</li><li>Come back a week later and solve the ones you missed.</li></ol>
 <p>New to this? Lessons 1 to 4 need only whole-number arithmetic. Lessons 5 to 10 use speed, ratios and percents. Lesson 11 turns the pictures into algebra, and Lesson 12 mixes everything.</p>
-<div class="ad-slot" data-ad="lessonEnd" hidden></div>
 </section>`;
 
 const sample = lessons.find((x) => x.s === "heads-and-legs-problems");
