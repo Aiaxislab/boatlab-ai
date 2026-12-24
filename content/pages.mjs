@@ -1,6 +1,7 @@
 // 課のほかのページの中身
 import { NAME, esc, icon, lcard, guessBox } from "./page.mjs";
 import * as math from "./math/pages.mjs";
+import * as calculus from "./calculus/pages.mjs";
 import * as books from "./books.mjs";
 
 // トップの問いに付ける絵（引き出しの中の金属と木のスプーン。答えは見せない）
@@ -26,6 +27,7 @@ export function home(units, all) {
 <section class="in wide" id="science"><h2>Everyday questions, explained</h2>${cards("why-the-sky-is-blue", "what-causes-lightning", "why-you-stay-in-a-roller-coaster-loop", "why-you-lurch-when-a-bus-stops", "why-leaves-change-color", "why-salt-melts-ice", "how-hurricanes-get-power", "do-heavy-things-fall-faster")}
 <p><a class="btn" href="/lessons/">See all ${all.length} science lessons</a></p></section>
 ${math.homeSection()}
+${calculus.homeSection()}
 ${books.homeSection()}
 <section class="in wide"><h2>How a lesson works</h2>
   <ol class="how"><li><b>Guess</b>Pick an answer before you know it. A wrong guess is a fine start.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Explain</b>Hide the key words with the red sheet, a trick from Japanese study guides, and say it yourself.</li></ol>
@@ -85,6 +87,7 @@ export const simple = (units, all, cfg) => ({
 <h2>Where it fits at school</h2><p>Countries teach these topics in different years and under different names, so match a unit by its topic, not by a school year. The ages on each lesson are only a suggestion.</p>
 <div class="scroll"><table><thead><tr><th>Unit</th><th>Subject and topics</th></tr></thead><tbody>${units.map((u) => `<tr><td><a href="/units/${u.id}/">${esc(u.title)}</a></td><td>${esc(u.topics)}</td></tr>`).join("")}</tbody></table></div>
 ${math.parentsSection()}
+${calculus.parentsSection()}
 <h2>Privacy</h2><p>No accounts and no names. Stamps are saved only in your own browser. See the <a href="/privacy">privacy policy</a>.</p>`],
   privacy: ["Privacy policy", `What ${NAME} does and does not collect.`, `<h1>Privacy policy</h1>
 <p>This site is run by Jitsuyo Learning Institute (実用学習研究所). Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>

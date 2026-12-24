@@ -8,6 +8,7 @@ import { join, dirname } from "node:path";
 import { NAME, SITE, ORG, shell, crumbs, lessonPage, esc, plain } from "./page.mjs";
 import * as pages from "./pages.mjs";
 import * as math from "./math/pages.mjs";
+import * as calculus from "./calculus/pages.mjs";
 import * as books from "./books.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), src = join(root, "site/main"), out = join(root, "dist"), udir = join(root, "content/units");
@@ -36,7 +37,7 @@ for (const x of all) {
   if (/NaN|undefined/.test(x.fig())) bad("図に NaN か undefined");
 }
 
-errors.push(...math.check(), ...books.check());
+errors.push(...math.check(), ...calculus.check(), ...books.check());
 
 // ---- 設定 ----
 const conf = readFileSync(join(src, "assets/config.js"), "utf8");
@@ -82,6 +83,7 @@ mkdirSync(join(out, "thumbs"), { recursive: true });
 for (const x of all) writeFileSync(join(out, "thumbs", x.s + ".svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${x.fig()}</svg>`);
 
 for (const x of math.lessons) writeFileSync(join(out, "thumbs", `math-${x.s}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${math.card(x.fig)}</svg>`);
+for (const x of calculus.lessons) writeFileSync(join(out, "thumbs", `calculus-${x.s}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${x.fig()}</svg>`);
 
 const org = { "@context": "https://schema.org", "@type": "WebSite", name: NAME, alternateName: ["Journey to Why", "aiaxislab.win"], url: SITE + "/", inLanguage: "en", description: "Free picture lessons: everyday science questions and Japanese juku-style math.", publisher: ORG };
 const list = (xs) => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: xs.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/learn/${x.s}/`, name: x.t })) });
@@ -90,6 +92,7 @@ put("/lessons/", shell({ title: `${all.length} free science lessons with diagram
 for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title} explained: ${u.lessons.length} free lessons with diagrams`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, key words and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
 for (const x of all) put(`/learn/${x.s}/`, lessonPage(x, x.u, all, cfg, photos[x.s]?.html), { images: [`/og/${x.s}.png`, ...(photos[x.s] ? [`/photos/${photos[x.s].name}`] : [])], date: x.date || cfg.date });
 for (const [path, html, images] of math.pages(cfg)) put(path, html, { images, date: cfg.date });
+for (const [path, html, images, date] of calculus.pages(cfg)) put(path, html, { images, date });
 if (cfg.books) put("/books/", shell({ title: "Our Books: learn a foreign language by role-playing with AI", desc: "Kindle books by the makers of this site, with links to Amazon.com. Role-play everyday scenes with a generative AI in Japanese, Spanish, Korean and Italian.", path: "/books/", main: books.page(), cfg, ld: [crumbs([["Home", "/"], ["Our Books", "/books/"]])] }));
 const words = pages.wordsPage(all);
 put("/words/", shell({ title: `${words.n} science words in plain English`, desc: `${words.n} science words explained in one short sentence each, with a link to a picture lesson.`, path: "/words/", main: words.html, cfg, ld: [crumbs([["Home", "/"], ["Key words", "/words/"]])] }));
@@ -124,4 +127,4 @@ let n = 0, bytes = 0;
 if (n > 20000) errors.push(`ファイルが ${n} 個（Cloudflare 無料枠の上限は 20,000）`);
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`${units.length}単元 ${all.length}課、算数 ${math.lessons.length}課、写真 ${Object.keys(photos).length}枚、${n}ファイル ${(bytes / 1048576).toFixed(1)}MB → dist/`);
+console.log(`${units.length}単元 ${all.length}課、算数 ${math.lessons.length}課、微分積分 ${calculus.lessons.length}課、写真 ${Object.keys(photos).length}枚、${n}ファイル ${(bytes / 1048576).toFixed(1)}MB → dist/`);

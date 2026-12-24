@@ -136,6 +136,9 @@ figcaption{font-size:14px;line-height:1.55;color:var(--muted);padding-top:10px}f
 .solve{padding-left:1.5em;margin:8px 0}.solve li{margin:4px 0}.solve li::marker{font-weight:700;color:var(--shu)}
 .lesson p.a{font-weight:700;color:#b03420;margin:8px 0}.tip{background:var(--soft);border-radius:8px;padding:8px 14px;font-size:15px}
 .prob{padding-left:1.7em}.prob>li{border-bottom:1px solid var(--line);padding:10px 0 6px}.prob>li::marker{font-weight:700}.prob>li>p{margin:0}.prob summary{cursor:pointer;font-weight:700;color:var(--water);padding:8px 0}
+/* 微分積分 */
+@media(max-width:480px){.top nav a[href="/words/"]{display:none}}
+.sym dt{font-family:Georgia,"Times New Roman",serif;font-size:19px}.math ol{margin:0 0 8px}.math h2{margin-top:0}.slide{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:15px;font-weight:700;padding:8px 6px 0}.slide input{flex:1 1 220px;height:36px;accent-color:var(--shu)}.read{margin:6px;font-weight:700;color:#b03420}
 .mathcards{margin-top:28px}.clues{min-width:560px}
 :focus-visible{outline:3px solid var(--water);outline-offset:2px}
 @media(max-width:760px){.hero .two{grid-template-columns:minmax(0,1fr)}.top nav a{margin:0 14px 0 0;display:inline-block;padding:6px 0}.words div{grid-template-columns:minmax(0,1fr)}.point{font-size:18px}figure{padding:6px;margin-left:-8px;margin-right:-8px}figcaption{padding:8px 6px 4px}}
