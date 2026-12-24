@@ -1,7 +1,8 @@
 // ページの型。1課 = 予想 → ポイント → 図解 → しくみ → 計算 → よくあるかんちがい → 確認問題。実験の手順は載せない
 import { readFileSync, existsSync } from "node:fs";
 
-export const NAME = "Guess First Global"; // サイトの名前。ここを変えると全ページに効く（og/ の画像は og.mjs で作り直す）
+export const NAME = "Journey to Why Global"; // サイトの名前。ここを変えると全ページに効く（og/ の画像は og.mjs で作り直す）
+export const TAGLINE = "Explore how things work and enjoy learning"; // 名前の下の一言
 export const SITE = "https://aiaxislab.win";
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // *語* は赤シートで隠せるキーワード
@@ -55,7 +56,7 @@ ${ld.map(json).join("\n")}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
-  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>Everyday science &amp; Japanese math</small></span></a>
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>${TAGLINE}</small></span></a>
   <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>
 </div></header>
 <main id="main">
@@ -79,7 +80,7 @@ export const ORG = { "@type": "Organization", name: "Jitsuyo Learning Institute"
 export const quizLd = (name, subject, age, qa) => ({ "@context": "https://schema.org", "@type": "Quiz", name: `Quiz: ${name}`, about: { "@type": "Thing", name }, typicalAgeRange: age, educationalAlignment: [{ "@type": "AlignmentObject", alignmentType: "educationalSubject", targetName: subject }], hasPart: qa.map(([q, a]) => ({ "@type": "Question", eduQuestionType: "Flashcard", text: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 
 // 予想の問題。g = [問い, [選択肢3つ], 正解の番号, 理由]。art は問いの上の絵、more は答えの下に足すリンク
-export const guessBox = (g, { title = "Guess first", art = "", more = "" } = {}) => `<section class="sec guessbox" data-answer="${g[2]}">
+export const guessBox = (g, { title = "What do you think?", art = "", more = "" } = {}) => `<section class="sec guessbox" data-answer="${g[2]}">
   <h2>${esc(title)}</h2>${art}
   <p class="q">${esc(g[0])}</p>
   <div class="opts">${g[1].map((o, i) => `<button type="button" class="choice" data-i="${i}">${"ABC"[i]}. ${esc(o)}</button>`).join("")}</div>
