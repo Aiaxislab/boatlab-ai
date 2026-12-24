@@ -31,7 +31,7 @@ export function shell({ title, desc, path, main, cfg, ld = [], og, scripts = [],
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <meta name="robots" content="max-image-preview:large">`}
-<meta property="og:site_name" content="Guess First">
+<meta property="og:site_name" content="Guess First Global">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
@@ -46,7 +46,7 @@ ${ld.map(json).join("\n")}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
-  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>Guess First<small>How everyday things work</small></span></a>
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>Guess First Global<small>How everyday things work</small></span></a>
   <nav aria-label="Main"><a href="/lessons/">All lessons</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>
 </div></header>
 <main id="main">
@@ -94,7 +94,7 @@ export function lessonPage(x, u, all, cfg, photo) {
   const i = all.indexOf(x), prev = all[i - 1], next = all[i + 1], path = `/learn/${x.s}/`;
   const others = u.lessons.filter((o) => o !== x), k = u.lessons.indexOf(x), rel = [0, 1, 2].map((d) => others[(k + d) % others.length]);
   const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", educationalLevel: `Grades ${x.l}`, typicalAgeRange: "9-", about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
-  return shell({ title: `${x.t} | Guess First`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
+  return shell({ title: `${x.t} | Guess First Global`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/units/${u.id}/">Unit ${u.no}: ${esc(u.title)}</a></nav>
 <header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for grades ${x.l.replace("-", "&ndash;")} and curious adults &middot; about 5 minutes</p></header>
 ${lessonBody(x, u, { photo })}
