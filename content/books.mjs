@@ -1,5 +1,6 @@
 // 運営者の本の紹介ページ（/books/）。shelves に本を足すと、ページ・メニュー・トップの案内が自動で出る。1冊も無い間は何も出ない
 //   表紙は site/main/books/<asin>.jpg|png|webp に自分で用意した画像を置く（Amazon の画像を直接読み込まない）
+//   画像は横長（960×540）。子どもも見るサイトなので、表紙のお酒の場面は切り抜いて外す
 //   Amazon アソシエイトは子ども向けサイトでは使えない決まりなので、紹介料の付かないリンクだけにする
 import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -29,7 +30,7 @@ export function check() {
   return errors;
 }
 
-const card = (b) => `<li class="book">${cover(b) ? `<img src="/books/${cover(b)}" alt="Cover of ${esc(b.t)}" loading="lazy" decoding="async">` : `<div class="nocover" aria-hidden="true">${esc(b.t)}</div>`}
+const card = (b) => `<li class="book">${cover(b) ? `<img src="/books/${cover(b)}" alt="Part of the cover of ${esc(b.t)}" width="960" height="540" loading="lazy" decoding="async">` : `<div class="nocover" aria-hidden="true">${esc(b.t)}</div>`}
 <div>${b.lang ? `<span>${esc(b.lang)}</span>` : ""}<h3>${esc(b.t)}</h3><p>${esc(b.d)}</p><a class="btn" href="${amazon(b)}" target="_blank" rel="noopener">See the Kindle book on Amazon</a></div></li>`;
 
 export const page = () => `<section class="in wide"><h1>Our books</h1>
