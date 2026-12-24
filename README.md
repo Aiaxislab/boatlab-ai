@@ -1,4 +1,4 @@
-# Guess First Global（aiaxislab.win）
+# Journey to Why Global（aiaxislab.win）
 
 日常のメカニズムを図で知る科学サイト（英語。大人も読め、小学校高学年〜中学生に推奨）と、自分用のFXアドバイザー（非公開）が入っています。
 

@@ -13,10 +13,11 @@ export function home(units, all) {
   return `<section class="hero"><div class="in wide two">
   <div><p class="eyebrow">Free for families, classrooms and curious adults</p>
   <h1>Everyday science and Japanese-style math, in pictures</h1>
+  <p class="lead"><b>Let&rsquo;s explore how things work, understand why, and enjoy learning.</b></p>
   <p class="lead">Why does metal feel cold? What makes lightning? Small questions from daily life grow into curiosity and real understanding. For math, enjoy the brain-teaser word problems that students in Japan meet in after-school classes.</p>
   <a class="btn" href="/lessons/">Explore science</a><a class="btn ghost" href="/math/">Try juku math</a>
   <p class="sub">Suggested for ages 9 to 14, and for grown-ups who like to learn along. No sign-up.</p></div>
-  ${guessBox(hero.g, { title: "Guess first!", art: spoons, more: `<p><a href="/learn/${hero.s}/">See why, in one diagram</a></p>` })}
+  ${guessBox(hero.g, { art: spoons, more: `<p><a href="/learn/${hero.s}/">See why, in one diagram</a></p>` })}
 </div></section>
 <section class="in wide"><h2>For parents and teachers: what this site is for</h2>
 <div class="ways aims"><div><h3>Science: from &ldquo;why?&rdquo; to &ldquo;I get it&rdquo;</h3><p>Every lesson begins with something kids already see around them, like a bus that stops or a straw in a glass. We want that small question to grow into real understanding, and then into the next question.</p><p><a href="/lessons/">${all.length} science lessons</a></p></div>
@@ -72,7 +73,7 @@ export const quest = `<section class="in quest">
 
 export const simple = (units, all, cfg) => ({
   about: ["About", `Who makes ${NAME}, and how the lessons are made.`, `<h1>About</h1>
-<p>${NAME} is a free collection of picture lessons about how everyday things work. It is for anyone who is curious, adults included, and we suggest it for students of about 9 to 14, wherever they go to school. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
+<p>${NAME} is a free collection of picture lessons about how everyday things work. The idea is simple: explore, understand why, and enjoy learning. It is for anyone who is curious, adults included, and we suggest it for students of about 9 to 14, wherever they go to school. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
 <h2>Who makes it</h2><p>It is run by <b>Jitsuyo Learning Institute</b> (実用学習研究所), a small independent project in Japan.</p>
 <h2>Made for readers around the world</h2><p>The lessons use metric units and plain English, and they are not tied to one country's school system. Things that differ from place to place, such as the voltage at home, are described as examples. The Japan notebook adds a small story from where the site is made.</p>
 <h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale. No outside expert has checked the lessons, so treat them as general reference: they may contain mistakes.</p>
