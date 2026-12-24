@@ -9,9 +9,11 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NAME, esc } from "./page.mjs";
 
-// 1つの棚が1つのカテゴリー。別の種類の本は、棚を足して並べる
+// 1つの棚が1つのカテゴリー。ページでは「帯（カテゴリー名・シリーズ名・宣伝文）＋本」の区画が上から順に並ぶ
+//   別の種類の本を出すときは、下の配列に棚を1つ足す。本が無い棚は出ない
+//   id, title（カテゴリー名）, blurb, books は必須。series, hook, steps, note, color（帯の色）は無くてもよい
 export const shelves = [
-  { id: "foreign-languages", title: "Learn a foreign language", hook: "Role-play with AI, speak a new language, and make a textbook that is all your own.",
+  { id: "foreign-languages", title: "Foreign Languages", series: "Role-play with generative AI series", hook: "Role-play with AI, speak a new language, and make a textbook that is all your own.",
     blurb: "Order coffee in Rome. Meet an idol in Seoul. Paste a prompt from the book, and a generative AI plays the other part while you talk.",
     steps: [["Paste", "Pick a scene and paste its prompt into a generative AI."], ["Talk", "Play your part and learn the language as the conversation goes on."], ["Keep", "Ask the AI to sum up what you learned. Save it as a PDF, and it becomes your own original textbook."]],
     note: "What you can do, including saving a PDF, depends on the AI app and plan you use. AI apps have their own age rules, so a grown-up should check them first.",
@@ -48,17 +50,17 @@ const art = (b, alt) => cover(b) ? `<img src="/books/${cover(b)}" alt="${alt}" w
 const card = (b) => `<li class="book" id="${b.id}">${out(b, "", art(b, ""), ' tabindex="-1" aria-hidden="true"')}
 <div>${b.lang ? `<span>${esc(b.lang)}</span>` : ""}<h3>${esc(b.t)}</h3>${b.sub ? `<p class="bsub">${esc(b.sub)}</p>` : ""}<p>${esc(b.d)}</p>${out(b, ' class="btn"', b.asin || b.url ? "See the Kindle book on Amazon" : "Look for it on Amazon")}</div></li>`;
 
-// カテゴリーの宣伝文。hook が無い棚は説明だけ出す
-const pitch = (s) => s.hook ? `<div class="pitch"><p class="hook">${esc(s.hook)}</p><p>${esc(s.blurb)}</p>
-<ol>${s.steps.map(([h, t]) => `<li><b>${esc(h)}</b>${esc(t)}</li>`).join("")}</ol><p class="fine">${esc(s.note)}</p></div>` : `<p>${esc(s.blurb)}</p>`;
+// 区画の一番上の帯
+const band = (s) => `<div class="band"><h2>${esc(s.title)}</h2>${s.series ? `<p class="series">${esc(s.series)}</p>` : ""}${s.hook ? `<p class="hook">${esc(s.hook)}</p>` : ""}<p>${esc(s.blurb)}</p>
+${s.steps ? `<ol>${s.steps.map(([h, t]) => `<li><b>${esc(h)}</b>${esc(t)}</li>`).join("")}</ol>` : ""}${s.note ? `<p class="fine">${esc(s.note)}</p>` : ""}</div>`;
 
 export const page = () => `<section class="in wide"><h1>Our Books</h1>
 <p class="promo"><b>This page is advertising.</b> These are our own books, by the people who run ${NAME}. The pictures and buttons open Amazon.com, so please ask a grown-up first. You never need a book to use this site.</p>
 ${open().length > 1 ? `<nav class="shelfnav" aria-label="Book categories">${open().map((s) => `<a href="#${s.id}">${esc(s.title)}</a>`).join("")}</nav>` : ""}
-${open().map((s) => `<section class="shelf" id="${s.id}"><h2>${esc(s.title)}</h2>${pitch(s)}<ul class="books">${s.books.map(card).join("")}</ul></section>`).join("")}
+${open().map((s) => `<section class="shelf" id="${s.id}"${s.color ? ` style="--band:${s.color}"` : ""}>${band(s)}<ul class="books">${s.books.map(card).join("")}</ul></section>`).join("")}
 <p class="muted">Amazon and Kindle are trademarks of Amazon.com, Inc. or its affiliates. We earn from sales of our own books, but we do not use affiliate links.</p></section>`;
 
 // トップページの本の案内。宣伝だと分かるように囲み、先に /books/ を開く
-export const homeSection = () => any() ? `<section class="in wide" id="books"><div class="bookband"><p class="adtag">Advertisement for our own books</p><h2>${esc(open()[0].title)}</h2><p><b>${esc(open()[0].hook || open()[0].blurb)}</b></p><p>Books by the makers of this site, for grown-ups to look at.</p>
+export const homeSection = () => any() ? `<section class="in wide" id="books"><div class="bookband"><p class="adtag">Advertisement for our own books</p><h2>${esc(open()[0].title)}: ${esc(open()[0].series || "our books")}</h2><p><b>${esc(open()[0].hook || open()[0].blurb)}</b></p><p>Books by the makers of this site, for grown-ups to look at.</p>
 <div class="bookrow">${open()[0].books.slice(0, 4).map((b) => `<a href="/books/#${b.id}">${art(b, "")}<b>${esc(b.lang || b.t)}</b></a>`).join("")}</div>
 <a class="btn" href="/books/">See Our Books</a></div></section>` : "";
