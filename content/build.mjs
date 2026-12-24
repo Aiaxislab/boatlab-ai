@@ -30,6 +30,9 @@ for (const x of all) {
   if (x.g[1].length !== 3 || !(x.g[2] in x.g[1])) bad("予想の選択肢がおかしい");
   if (x.st.length !== 4 || x.q.length !== 3) bad("しくみ4つ・問題3つになっていない");
   if (x.tr) bad("実験の手順（tr）は載せない決まり");
+  const said = [x.t, x.d, x.big, x.cap, ...x.g.flat(), ...x.st.flat(), ...(x.n || []), ...x.mix, x.jp || "", ...x.q.flat()].join(" ");
+  const invite = said.match(/\b(try (it|this|these)\b|try at home|you will need|do it yourself|make your own|build your own|experiment with)/i);
+  if (invite) bad(`「試してみよう」と読める言い方は載せない決まり: ${invite[0]}`);
   if (/NaN|undefined/.test(x.fig())) bad("図に NaN か undefined");
 }
 
