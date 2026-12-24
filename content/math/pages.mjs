@@ -1,5 +1,5 @@
 // 算数（塾マス）のページの型と点検。1課 = 予想 → ポイント → 考え方 → 例題 → まとめ → 練習問題（全問に解き方つき）
-import { NAME, SITE, shell, crumbs, esc } from "../page.mjs";
+import { SITE, ORG, shell, crumbs, esc, guessBox, quizLd } from "../page.mjs";
 import lessons from "./lessons.mjs";
 import problems from "./problems.mjs";
 import { fig, card } from "./figs.mjs";
@@ -24,12 +24,7 @@ ${Object.entries(sets).map(([lv, [h, p]]) => `<h3>${h}</h3><p class="muted">${p}
 }
 
 export function mathBody(x) {
-  return `<section class="sec guessbox" data-answer="${x.g[2]}">
-  <h2>Guess first</h2>
-  <p class="q">${esc(x.g[0])}</p>
-  <div class="opts">${x.g[1].map((o, i) => `<button type="button" class="choice" data-i="${i}">${"ABC"[i]}. ${esc(o)}</button>`).join("")}</div>
-  <details class="ans"><summary>Show the answer</summary><p><b>${"ABC"[x.g[2]]}. ${esc(x.g[1][x.g[2]])}</b></p><p>${esc(x.g[3])}</p></details>
-</section>
+  return `${guessBox(x.g)}
 <p class="point"><span>Key point</span>${esc(x.tag)}</p>
 <section class="sec"><h2>When to use it</h2><p>${esc(x.when)}</p>
 ${x.clues ? `<div class="scroll"><table class="clues"><thead><tr><th>Clue words</th><th>Method</th><th>Picture</th></tr></thead><tbody>${x.clues.map(([c, p], i) => `<tr><td>${esc(c)}</td><td><a href="${url(lessons[i])}">${lessons[i].no}. ${esc(lessons[i].t)}</a></td><td>${esc(p)}</td></tr>`).join("")}</tbody></table></div>` : ""}</section>
@@ -44,13 +39,12 @@ ${x.quick.length ? `<section class="sec check"><h2>Quick check</h2>${x.quick.map
 ${practice(x)}`;
 }
 
-const who = { "@type": "Organization", name: "Jitsuyo Learning Institute", url: SITE + "/" };
 const HUB = ["Math", "/math/"];
 
 function lessonPage(x, cfg) {
   const i = lessons.indexOf(x), prev = lessons[i - 1], next = lessons[i + 1], path = url(x), rel = [1, 2, 3].map((d) => lessons[(i + d) % lessons.length]);
-  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/math-${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: ["Lesson", "Practice problem"], typicalAgeRange: x.ages, about: "Math word problems", teaches: x.rule, author: who, publisher: who, datePublished: cfg.date, dateModified: cfg.date }, crumbs([["Home", "/"], HUB, [x.t, path]])];
-  return shell({ title: `${x.t}${x.romaji ? ": the Japanese picture method" : ""} | ${NAME}`, desc: x.d, path, cfg, ld, og: `/og/math-${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="math-${x.s}">
+  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/math-${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: ["Lesson", "Practice problem"], typicalAgeRange: x.ages, about: "Math word problems", teaches: x.rule, author: ORG, publisher: ORG, datePublished: cfg.date, dateModified: cfg.date }, crumbs([["Home", "/"], HUB, [x.t, path]]), ...(x.quick.length ? [quizLd(x.t, "Mathematics", x.ages, x.quick)] : [])];
+  return shell({ title: `${x.t}${x.romaji ? ": the Japanese picture method" : ""}`, desc: x.d, path, cfg, ld, og: `/og/math-${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="math-${x.s}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/math/">Math word problems</a></nav>
 <header class="lhead"><p class="no">Math ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for ages ${dash(x.ages)} and curious adults &middot; <a href="#practice">${problems[x.s].length} practice problems</a></p></header>
 ${mathBody(x)}
@@ -64,16 +58,25 @@ ${mathBody(x)}
 
 const hub = () => `<section class="in wide">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a></nav>
-<h1>Juku Math: word problems, solved with pictures</h1>
+<h1>Juku Math: Japanese-style word problems, solved with pictures</h1>
 <p class="lead">You can add, subtract, multiply and divide, but a word problem still looks like a wall. Students in Japan learn a small set of pictures that turn the story into simple arithmetic. Here are ${lessons.length} lessons and ${total} practice problems, all with step-by-step answers.</p>
 <a class="btn" href="${url(lessons[0])}">Start at Math 1</a>
 <div class="lcards mathcards">${lessons.map(mcard).join("")}</div>
+<h2>What is juku math?</h2>
+<p><i>Juku</i> (say &ldquo;joo-koo&rdquo;) are the after-school classes that many students in Japan take. Their word problems are known for being a bit like brain teasers: the arithmetic is simple, but you have to find the trick. Each type of problem has its own name, such as crane-and-turtle math, and its own picture.</p>
+<p>If you have used <b>bar models</b> or <b>tape diagrams</b> at school, some of the pictures will look familiar. These lessons are our own, written for this site.</p>
 <h2>How to use the lessons</h2><ol><li>Make a guess before you read the explanation.</li><li>Follow the worked examples and find each number in the picture.</li><li>Solve the practice problems on paper. Every problem shows a suggested age.</li><li>Come back a week later and solve the ones you missed.</li></ol>
 <p>New to this? Lessons 1 to 4 need only whole-number arithmetic. Lessons 5 to 10 use speed, ratios and percents. Lesson 11 turns the pictures into algebra, and Lesson 12 mixes everything.</p>
 <div class="ad-slot" data-ad="lessonEnd" hidden></div>
 </section>`;
 
-export const homeSection = () => `<section class="in wide" id="math"><h2>Math word problems, solved with pictures</h2><p>Chickens and rabbits, trees on a road, two people walking toward each other: ${lessons.length} picture methods from Japan, with ${total} practice problems. <a href="/math/">See all math lessons</a></p><div class="lcards">${[0, 3, 5, 8].map((i) => mcard(lessons[i])).join("")}</div></section>`;
+const sample = lessons.find((x) => x.s === "heads-and-legs-problems");
+export const homeSection = () => `<section class="in wide" id="math"><h2>Japanese juku-style math</h2>
+<div class="split"><div><p>In Japan, many students go to <i>juku</i> (say &ldquo;joo-koo&rdquo;), classes they take after school. The word problems there are a bit like brain teasers: simple arithmetic, but you have to find the trick. And the trick is usually a picture.</p>
+<p>Here you can work through that style of math in English: ${lessons.length} lessons and ${total} practice problems, each with a step-by-step answer. If your class uses bar models or tape diagrams, some of it will look familiar.</p>
+<a class="btn" href="/math/">See all math lessons</a></div>
+${guessBox(sample.g, { title: "A juku classic", more: `<p><a href="${url(sample)}">See the picture that solves it</a></p>` })}</div>
+<div class="lcards duo">${["meeting-and-chasing-problems", "clock-angle-problems", "fence-post-problems", "work-together-problems"].map((s) => mcard(lessons.find((x) => x.s === s))).join("")}</div></section>`;
 export const parentsSection = () => `<h2>Math lessons</h2><p>The <a href="/math/">math lessons</a> teach ${lessons.length - 1} picture methods for word problems, plus a mixed set. Every problem has a suggested age and a step-by-step answer.</p><div class="scroll"><table><thead><tr><th>Math lesson</th><th>School topics</th></tr></thead><tbody>${lessons.map((x) => `<tr><td><a href="${url(x)}">${x.no}. ${esc(x.t)}</a></td><td>${esc(x.topics)}</td></tr>`).join("")}</tbody></table></div>`;
 
 lessons.forEach((x, i) => { x.no = i + 1; });
@@ -106,7 +109,7 @@ export function check() {
 
 // [URL, HTML, sitemap に載せる画像]
 export const pages = (cfg) => [
-  ["/math/", shell({ title: `Juku Math: ${total} word problems solved with pictures | ${NAME}`, desc: `${lessons.length} free lessons on the picture methods Japanese students use for word problems, with ${total} practice problems and step-by-step answers. Suggested for ages 8 to 13.`, path: "/math/", main: hub(), cfg, og: "/og/math.png", scripts: ["lesson"], ld: [{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: lessons.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + url(x), name: x.t })) }, crumbs([["Home", "/"], HUB])] }), ["/og/math.png"]],
+  ["/math/", shell({ title: `Juku Math: ${total} Japanese-style word problems with answers`, desc: `${lessons.length} free lessons on the picture methods Japanese students use for word problems, with ${total} practice problems and step-by-step answers. Suggested for ages 8 to 13.`, path: "/math/", main: hub(), cfg, og: "/og/math.png", scripts: ["lesson"], ld: [{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: lessons.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + url(x), name: x.t })) }, crumbs([["Home", "/"], HUB])] }), ["/og/math.png"]],
   ...lessons.map((x) => [url(x), lessonPage(x, cfg), [`/og/math-${x.s}.png`]]),
 ];
 export const ogJobs = [...lessons.map((x) => ["math-" + x.s, x.t, `Math ${x.no}  Juku Math`, card(x.fig)]), ["math", "Word problems, solved with pictures", `${lessons.length} lessons, ${total} practice problems`, card(lessons[3].fig)]];

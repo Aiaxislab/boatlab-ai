@@ -13,7 +13,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const units = [];
 for (const f of readdirSync(join(here, "units")).sort()) units.push((await import(pathToFileURL(join(here, "units", f)))).default);
 const jobs = units.flatMap((u, i) => u.lessons.map((x, k) => [x.s, x.t, `Lesson ${i + 1}-${k + 1}  ${u.title}`, x.fig()]));
-jobs.push(["home", "Guess first. Then see how it works.", `${jobs.length} free picture science lessons`, units[2].lessons.find((x) => x.s.includes("kotatsu")).fig()]);
+jobs.push(["home", "Everyday science and Japanese-style math, in pictures", "Guess first. Then see how it works.", units[2].lessons.find((x) => x.s === "why-metal-feels-cold").fig()]);
 jobs.push(...ogJobs);
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });

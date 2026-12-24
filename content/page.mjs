@@ -23,12 +23,15 @@ const FACE = {
   drop: '<svg class="face" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4S10 27 10 38a20 20 0 0 0 40 0C50 27 30 4 30 4z" fill="#8fd3f4" stroke="#1c2433" stroke-width="2.500"/><circle cx="23" cy="36" r="2.500"/><circle cx="37" cy="36" r="2.500"/><path d="M23 44q7 7 14 0" fill="none" stroke="#1c2433" stroke-width="2.500" stroke-linecap="round"/></svg>',
 };
 
+// 検索結果で切れないよう、長い題名にはサイト名を付けない（サイト名は検索結果に別に出る）
+const headTitle = (t) => { const s = `${t} | ${NAME}`; return t.includes(NAME) || s.length > 65 ? t : s; };
+
 export function shell({ title, desc, path, main, cfg, ld = [], og, scripts = [], noindex }) {
   const url = SITE + path, img = SITE + (og || "/og/home.png");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>
+<title>${esc(headTitle(title))}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <meta name="robots" content="max-image-preview:large">`}
@@ -41,13 +44,14 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v=${cfg.v}">
 ${cfg.adsClient ? `<meta name="google-adsense-account" content="${esc(cfg.adsClient)}">\n` : ""}${["config", "ads", ...scripts].map((s) => `<script src="/assets/${s}.js?v=${cfg.v}" defer></script>`).join("")}
 ${ld.map(json).join("\n")}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
-  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>How everyday things work</small></span></a>
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>Everyday science &amp; Japanese math</small></span></a>
   <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>
 </div></header>
 <main id="main">
@@ -64,16 +68,24 @@ ${main}
 
 export const crumbs = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })) });
 
+// 運営者。検索向けの構造化データで使う
+export const ORG = { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/", logo: SITE + "/icon-512.png" };
+// 確認問題をカードとして検索に伝える（Google の Education Q&A）。問題文と答えは、そのページに実際に載っているものだけにする
+export const quizLd = (name, subject, age, qa) => ({ "@context": "https://schema.org", "@type": "Quiz", name: `Quiz: ${name}`, about: { "@type": "Thing", name }, typicalAgeRange: age, educationalAlignment: [{ "@type": "AlignmentObject", alignmentType: "educationalSubject", targetName: subject }], hasPart: qa.map(([q, a]) => ({ "@type": "Question", eduQuestionType: "Flashcard", text: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+
+// 予想の問題。g = [問い, [選択肢3つ], 正解の番号, 理由]。art は問いの上の絵、more は答えの下に足すリンク
+export const guessBox = (g, { title = "Guess first", art = "", more = "" } = {}) => `<section class="sec guessbox" data-answer="${g[2]}">
+  <h2>${esc(title)}</h2>${art}
+  <p class="q">${esc(g[0])}</p>
+  <div class="opts">${g[1].map((o, i) => `<button type="button" class="choice" data-i="${i}">${"ABC"[i]}. ${esc(o)}</button>`).join("")}</div>
+  <details class="ans"><summary>Show the answer</summary><p><b>${"ABC"[g[2]]}. ${esc(g[1][g[2]])}</b></p><p>${esc(g[3])}</p>${more}</details>
+</section>`;
+
 // 課の本文（公開ページと、確認用の一覧で共通）
 export function lessonBody(x, u, { photo } = {}) {
   let fig = 0;
   const figure = (inner, cap) => `<figure>${inner}<figcaption><b>Fig. ${++fig}</b> ${esc(cap)}</figcaption></figure>`;
-  return `<section class="sec guessbox" data-answer="${x.g[2]}">
-  <h2>Guess first</h2>
-  <p class="q">${esc(x.g[0])}</p>
-  <div class="opts">${x.g[1].map((o, i) => `<button type="button" class="choice" data-i="${i}">${"ABC"[i]}. ${esc(o)}</button>`).join("")}</div>
-  <details class="ans"><summary>Show the answer</summary><p><b>${"ABC"[x.g[2]]}. ${esc(x.g[1][x.g[2]])}</b></p><p>${esc(x.g[3])}</p></details>
-</section>
+  return `${guessBox(x.g)}
 <p class="point"><span>Key point</span>${esc(x.big)}</p>
 ${figure(svg(x.fig(), "Diagram: " + plain(x.big)), x.cap)}
 <section class="sec"><div class="h2row"><h2>How it works</h2><button type="button" class="sheet" aria-pressed="false" hidden>Red sheet: hide key words</button></div>
@@ -94,8 +106,8 @@ export const lcard = (x) => `<a class="lcard" href="/learn/${x.s}/" data-id="${x
 export function lessonPage(x, u, all, cfg, photo) {
   const i = all.indexOf(x), prev = all[i - 1], next = all[i + 1], path = `/learn/${x.s}/`;
   const others = u.lessons.filter((o) => o !== x), k = u.lessons.indexOf(x), rel = [0, 1, 2].map((d) => others[(k + d) % others.length]);
-  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", typicalAgeRange: x.l, about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "Jitsuyo Learning Institute", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "Jitsuyo Learning Institute", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
-  return shell({ title: `${x.t} | ${NAME}`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
+  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", typicalAgeRange: x.l, about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { ...ORG, url: SITE + "/about" }, publisher: ORG, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]]), quizLd(x.t, u.topics.split(":")[0], x.l, x.q)];
+  return shell({ title: x.t, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/units/${u.id}/">Unit ${u.no}: ${esc(u.title)}</a></nav>
 <header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for ages ${x.l.replace("-", "&ndash;")} and curious adults &middot; about 5 minutes</p></header>
 ${lessonBody(x, u, { photo })}

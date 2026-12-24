@@ -1,31 +1,42 @@
 // 課のほかのページの中身
-import { NAME, esc, icon, svg, lcard, SITE } from "./page.mjs";
+import { NAME, esc, icon, lcard, guessBox } from "./page.mjs";
 import * as math from "./math/pages.mjs";
 import * as books from "./books.mjs";
 
+// トップの問いに付ける絵（引き出しの中の金属と木のスプーン。答えは見せない）
+const spoons = `<svg viewBox="0 0 480 130" role="img" aria-label="A metal spoon and a wooden spoon side by side in a drawer"><rect x="4" y="4" width="472" height="122" rx="12" fill="#f3e4c3" stroke="#1c2433" stroke-width="3"/>${[[42, "#cfd6de", "metal"], [92, "#c98f52", "wood"]].map(([y, c, t]) => `<g stroke="#1c2433" stroke-width="3" fill="${c}"><rect x="140" y="${y - 6}" width="230" height="12" rx="6"/><ellipse cx="112" cy="${y}" rx="42" ry="20"/></g><text x="386" y="${y + 6}" font-size="19" font-weight="700" fill="#1c2433">${t}</text>`).join("")}</svg>`;
+
 export function home(units, all) {
-  const pick = ["why-metal-feels-cold", "what-causes-lightning", "how-a-kotatsu-keeps-you-warm", "how-maglev-trains-float", "why-the-sky-is-blue", "why-satellites-dont-fall", "how-your-heart-pumps", "how-soap-works"].map((s) => all.find((x) => x.s === s)).filter(Boolean);
-  const hero = all.find((x) => x.s === "how-a-kotatsu-keeps-you-warm");
+  const get = (s) => { const x = all.find((x) => x.s === s); if (!x) throw new Error("トップに出す課が無い: " + s); return x; };
+  const cards = (...s) => `<div class="lcards duo">${s.map((s) => lcard(get(s))).join("")}</div>`;
+  const hero = get("why-metal-feels-cold");
   return `<section class="hero"><div class="in wide two">
-  <div><p class="eyebrow">For curious minds everywhere</p>
-  <h1>Guess first.<br>Then see how it works.</h1>
-  <p class="lead">What is going on inside a toaster, a storm cloud or your own eye? ${all.length} free picture lessons in the style of Japanese study guides, for curious people of any age. Suggested for ages 9 and up, in any country.</p>
-  <a class="btn" href="/lessons/">Pick a lesson</a><a class="btn ghost" href="/learn/${all[0].s}/">Start at Lesson ${all[0].no}</a></div>
-  <a class="heroart" href="/learn/${hero.s}/">${svg(hero.fig(), "Cutaway drawing of a kotatsu, a heated Japanese table")}<span>${esc(hero.t)}</span></a>
+  <div><p class="eyebrow">Free for families, classrooms and curious adults</p>
+  <h1>Everyday science and Japanese-style math, in pictures</h1>
+  <p class="lead">Why does metal feel cold? What makes lightning? Small questions from daily life grow into curiosity and real understanding. For math, enjoy the brain-teaser word problems that students in Japan meet in after-school classes.</p>
+  <a class="btn" href="/lessons/">Explore science</a><a class="btn ghost" href="/math/">Try juku math</a>
+  <p class="sub">Suggested for ages 9 to 14, and for grown-ups who like to learn along. No sign-up.</p></div>
+  ${guessBox(hero.g, { title: "Guess first!", art: spoons, more: `<p><a href="/learn/${hero.s}/">See why, in one diagram</a></p>` })}
 </div></section>
-<section class="in wide">
-  <ol class="how"><li><b>Guess</b>Pick an answer before you know it.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Explain</b>Hide the key words with the red sheet and say it yourself.</li></ol>
-</section>
-<section class="in wide"><h2>Good ones to start with</h2><div class="lcards">${pick.slice(0, 8).map(lcard).join("")}</div></section>
-<section class="in wide" id="units"><h2>${units.length} units</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
+<section class="in wide"><h2>For parents and teachers: what this site is for</h2>
+<div class="ways aims"><div><h3>Science: from &ldquo;why?&rdquo; to &ldquo;I get it&rdquo;</h3><p>Every lesson begins with something kids already see around them, like a bus that stops or a straw in a glass. We want that small question to grow into real understanding, and then into the next question.</p><p><a href="/lessons/">${all.length} science lessons</a></p></div>
+<div><h3>Math: juku-style problems from Japan</h3><p>These are the word problems students in Japan meet in after-school classes called juku. They feel like brain teasers, and you solve them by drawing a picture.</p><p><a href="/math/">${math.lessons.length} math lessons</a></p></div></div>
+<p>The lessons cover common school topics, with quiz answers on the page. See <a href="/parents">how to use them at home or in class</a>.</p></section>
+<section class="in wide" id="science"><h2>Everyday questions, explained</h2>${cards("why-the-sky-is-blue", "what-causes-lightning", "why-you-stay-in-a-roller-coaster-loop", "why-you-lurch-when-a-bus-stops", "why-leaves-change-color", "why-salt-melts-ice", "how-hurricanes-get-power", "do-heavy-things-fall-faster")}
+<p><a class="btn" href="/lessons/">See all ${all.length} science lessons</a></p></section>
 ${math.homeSection()}
-<section class="in wide" id="quests"><h2>Play a quest</h2><a class="quest-banner" href="/quests/why-uchimizu/"><b>Why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>
+<section class="in wide"><h2>How a lesson works</h2>
+  <ol class="how"><li><b>Guess</b>Pick an answer before you know it. A wrong guess is a fine start.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Explain</b>Hide the key words with the red sheet, a trick from Japanese study guides, and say it yourself.</li></ol>
+</section>
+<section class="in wide" id="units"><h2>Science by topic</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
+<section class="in wide" id="quests"><h2>A little science from Japan</h2><p>How do you stay warm at a table, or cool down a whole street? Some answers from daily life in Japan.</p>${cards("how-a-kotatsu-keeps-you-warm", "why-pagodas-survive-earthquakes", "how-maglev-trains-float", "how-a-furoshiki-carries-a-bottle")}
+<a class="quest-banner" href="/quests/why-uchimizu/"><b>Play a quest: why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>
 ${books.homeSection()}
 <div class="in wide"><div class="ad-slot" data-ad="home" hidden></div></div>`;
 }
 
 export const lessonsIndex = (units, all) => `<section class="in wide">
-<h1>All ${all.length} lessons</h1>
+<h1>All ${all.length} science lessons</h1>
 <p class="lead">Every lesson starts with a question about how something works. Read them in order like a book, or jump to whatever makes you curious.</p>
 <div class="filter" hidden><label for="q">Find a lesson</label><input id="q" type="search" placeholder="magnet, rainbow, heart..." autocomplete="off"><label for="g">Ages</label><select id="g"><option value="">All</option><option value="9-11">9&ndash;11</option><option value="11-14">11&ndash;14</option></select><p id="count" role="status"></p></div>
 ${units.map((u) => `<section class="ublock" style="--u:${u.color}"><h2>${icon(u.icon)}<a href="/units/${u.id}/">${u.no}. ${esc(u.title)}</a></h2><ol class="toc">${u.lessons.map((x) => `<li data-id="${x.s}" data-g="${x.l}" data-w="${esc((x.t + " " + x.k.map((k) => k[0]).join(" ") + " " + u.title).toLowerCase())}"><span>${x.no}</span><a href="/learn/${x.s}/">${esc(x.t)}</a></li>`).join("")}</ol></section>`).join("")}
