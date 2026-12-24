@@ -9,7 +9,7 @@
 | 場所 | 中身 |
 |---|---|
 | `content/units/*.mjs` | 教材の中身。1ファイルが1単元 |
-| `content/math/` | 算数「Juku Math」。`lessons.mjs` が解説と例題、`problems.mjs` が練習問題、`figs.mjs` が図、`pages.mjs` がページの型と点検（途中式の計算が合わないと公開前に止まる） |
+| `content/math/` | 算数「Juku-Style Math」。`lessons.mjs` が解説と例題、`problems.mjs` が練習問題、`figs.mjs` が図、`pages.mjs` がページの型と点検（途中式の計算が合わないと公開前に止まる） |
 | `content/draw.mjs` | 図解（ポンチ絵）の部品 |
 | `content/page.mjs`・`pages.mjs` | ページの型（課、トップ、一覧、用語集、規約など） |
 | `content/PHOTOS.md` | 写真を生成AIで作るときの指示文とファイル名 |

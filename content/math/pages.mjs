@@ -58,7 +58,7 @@ ${mathBody(x)}
 
 const hub = () => `<section class="in wide">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a></nav>
-<h1>Juku Math: Japanese-style word problems, solved with pictures</h1>
+<h1>Juku-Style Math: Japanese word problems, solved with pictures</h1>
 <p class="lead">You can add, subtract, multiply and divide, but a word problem still looks like a wall. Students in Japan learn a small set of pictures that turn the story into simple arithmetic. Here are ${lessons.length} lessons and ${total} practice problems, all with step-by-step answers.</p>
 <a class="btn" href="${url(lessons[0])}">Start at Math 1</a>
 <div class="lcards mathcards">${lessons.map(mcard).join("")}</div>
@@ -109,7 +109,7 @@ export function check() {
 
 // [URL, HTML, sitemap に載せる画像]
 export const pages = (cfg) => [
-  ["/math/", shell({ title: `Juku Math: ${total} Japanese-style word problems with answers`, desc: `${lessons.length} free lessons on the picture methods Japanese students use for word problems, with ${total} practice problems and step-by-step answers. Suggested for ages 8 to 13.`, path: "/math/", main: hub(), cfg, og: "/og/math.png", scripts: ["lesson"], ld: [{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: lessons.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + url(x), name: x.t })) }, crumbs([["Home", "/"], HUB])] }), ["/og/math.png"]],
+  ["/math/", shell({ title: `Juku-Style Math: ${total} Japanese word problems with answers`, desc: `${lessons.length} free lessons on the picture methods Japanese students use for word problems, with ${total} practice problems and step-by-step answers. Suggested for ages 8 to 13.`, path: "/math/", main: hub(), cfg, og: "/og/math.png", scripts: ["lesson"], ld: [{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: lessons.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + url(x), name: x.t })) }, crumbs([["Home", "/"], HUB])] }), ["/og/math.png"]],
   ...lessons.map((x) => [url(x), lessonPage(x, cfg), [`/og/math-${x.s}.png`]]),
 ];
-export const ogJobs = [...lessons.map((x) => ["math-" + x.s, x.t, `Math ${x.no}  Juku Math`, card(x.fig)]), ["math", "Word problems, solved with pictures", `${lessons.length} lessons, ${total} practice problems`, card(lessons[3].fig)]];
+export const ogJobs = [...lessons.map((x) => ["math-" + x.s, x.t, `Math ${x.no}  Juku-Style Math`, card(x.fig)]), ["math", "Word problems, solved with pictures", `${lessons.length} lessons, ${total} practice problems`, card(lessons[3].fig)]];
