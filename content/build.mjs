@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, dirname } from "node:path";
 import { SITE, shell, crumbs, lessonPage, esc, plain } from "./page.mjs";
 import * as pages from "./pages.mjs";
+import * as math from "./math/pages.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), src = join(root, "site/main"), out = join(root, "dist"), udir = join(root, "content/units");
 const errors = [];
@@ -30,6 +31,8 @@ for (const x of all) {
   if (x.tr) bad("実験の手順（tr）は載せない決まり");
   if (/NaN|undefined/.test(x.fig())) bad("図に NaN か undefined");
 }
+
+errors.push(...math.check());
 
 // ---- 設定 ----
 const conf = readFileSync(join(src, "assets/config.js"), "utf8");
@@ -74,12 +77,15 @@ for (const f of existsSync(pdir) ? readdirSync(pdir) : []) {
 mkdirSync(join(out, "thumbs"), { recursive: true });
 for (const x of all) writeFileSync(join(out, "thumbs", x.s + ".svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${x.fig()}</svg>`);
 
+for (const x of math.lessons) writeFileSync(join(out, "thumbs", `math-${x.s}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${math.card(x.fig)}</svg>`);
+
 const org = { "@context": "https://schema.org", "@type": "WebSite", name: "Guess First Global", url: SITE + "/", description: "Free picture lessons about how everyday things work.", publisher: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/" } };
 const list = (xs) => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: xs.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/learn/${x.s}/`, name: x.t })) });
 put("/", shell({ title: `Guess First Global | How everyday things work, in ${all.length} picture lessons`, desc: `How do everyday things work? ${all.length} free picture lessons in the style of Japanese study guides, for curious students and adults. No sign-up.`, path: "/", main: pages.home(units, all), cfg, ld: [org], scripts: ["lesson"] }));
 put("/lessons/", shell({ title: `All ${all.length} science lessons with diagrams | Guess First Global`, desc: "Electricity, magnets, heat, forces, light, sound, chemistry, Earth, space and the body: every free Guess First Global lesson in one list.", path: "/lessons/", main: pages.lessonsIndex(units, all), cfg, ld: [list(all), crumbs([["Home", "/"], ["All lessons", "/lessons/"]])], scripts: ["lesson"] }));
 for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title}: how it works, in ${u.lessons.length} picture lessons | Guess First Global`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, key words and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
 for (const x of all) put(`/learn/${x.s}/`, lessonPage(x, x.u, all, cfg, photos[x.s]?.html), { images: [`/og/${x.s}.png`, ...(photos[x.s] ? [`/photos/${photos[x.s].name}`] : [])], date: x.date || cfg.date });
+for (const [path, html, images] of math.pages(cfg)) put(path, html, { images, date: cfg.date });
 const words = pages.wordsPage(all);
 put("/words/", shell({ title: "Science key words in plain English | Guess First Global", desc: `${words.n} science words explained in one short sentence each, with a link to a picture lesson.`, path: "/words/", main: words.html, cfg, ld: [crumbs([["Home", "/"], ["Key words", "/words/"]])] }));
 put("/quests/why-uchimizu/", shell({ title: "Why does splashing water cool a street? | Guess First Global", desc: "A 5-minute interactive science story about uchimizu, the Japanese summer custom of sprinkling water, and how evaporation cools.", path: "/quests/why-uchimizu/", main: pages.quest, cfg, scripts: ["quest-engine", "uchimizu"] }));
@@ -99,4 +105,4 @@ let n = 0, bytes = 0;
 if (n > 20000) errors.push(`ファイルが ${n} 個（Cloudflare 無料枠の上限は 20,000）`);
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`${units.length}単元 ${all.length}課、写真 ${Object.keys(photos).length}枚、${n}ファイル ${(bytes / 1048576).toFixed(1)}MB → dist/`);
+console.log(`${units.length}単元 ${all.length}課、算数 ${math.lessons.length}課、写真 ${Object.keys(photos).length}枚、${n}ファイル ${(bytes / 1048576).toFixed(1)}MB → dist/`);
