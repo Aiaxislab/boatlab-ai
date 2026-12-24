@@ -61,7 +61,7 @@ export const quest = `<section class="in quest">
 export const simple = (units, all, cfg) => ({
   about: ["About", "Who makes Guess First, how the lessons are made, and how to report a mistake.", `<h1>About</h1>
 <p>Guess First is a free collection of picture lessons about how everyday things work. It is for anyone who is curious, adults included, and we suggest it for students in about grades 4 to 8. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
-<h2>Who makes it</h2><p>It is run by <b>AI Axis Lab</b>, a small independent project in Japan.</p>
+<h2>Who makes it</h2><p>It is run by <b>Jitsuyo Learning Institute</b> (実用学習研究所), a small independent project in Japan.</p>
 <h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale. No outside expert has checked the lessons, so treat them as general reference: they may contain mistakes.</p>
 <h2>Found a mistake?</h2><p>We want to fix it. Please <a href="/contact">write to us</a> with the lesson number.</p>`],
   parents: ["For parents and teachers", "How to use Guess First at home or in class, what kind of information it is, and the standards each unit relates to.", `<h1>For parents and teachers</h1>
@@ -73,7 +73,7 @@ export const simple = (units, all, cfg) => ({
 <p class="muted">NGSS is a registered trademark of WestEd. Neither WestEd nor the lead states and partners that developed the standards were involved in making this site or endorse it.</p>
 <h2>Privacy</h2><p>No accounts and no names. Stamps are saved only in your own browser. See the <a href="/privacy">privacy policy</a>.</p>`],
   privacy: ["Privacy policy", "What Guess First does and does not collect.", `<h1>Privacy policy</h1>
-<p>This site is run by AI Axis Lab. Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>
+<p>This site is run by Jitsuyo Learning Institute (実用学習研究所). Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>
 <h2>Saved in your browser</h2><p>Which lessons and quests you finished is stored in your own browser (local storage). It is not sent to us. Clearing your browser data removes it.</p>
 <h2>Server logs</h2><p>Our hosting provider, Cloudflare, processes technical data such as IP address, browser type and access time to deliver and protect the site.</p>
 <h2>Email</h2><p>If a grown-up emails us, we use the address only to reply.</p>

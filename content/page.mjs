@@ -55,7 +55,7 @@ ${main}
 <footer><div class="in">
   <nav aria-label="Footer"><a href="/lessons/">All lessons</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
   <p class="note">For general reference only. The pages are made with the help of AI and may contain mistakes, so please check anything important with another source. <a href="/terms">Terms of use</a></p>
-  <p>&copy; AI Axis Lab</p>
+  <p>&copy; Jitsuyo Learning Institute</p>
 </div></footer>
 </body></html>
 `;
@@ -93,7 +93,7 @@ export const lcard = (x) => `<a class="lcard" href="/learn/${x.s}/" data-id="${x
 export function lessonPage(x, u, all, cfg, photo) {
   const i = all.indexOf(x), prev = all[i - 1], next = all[i + 1], path = `/learn/${x.s}/`;
   const others = u.lessons.filter((o) => o !== x), k = u.lessons.indexOf(x), rel = [0, 1, 2].map((d) => others[(k + d) % others.length]);
-  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", educationalLevel: `Grades ${x.l}`, typicalAgeRange: "9-", about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "AI Axis Lab", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
+  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", educationalLevel: `Grades ${x.l}`, typicalAgeRange: "9-", about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
   return shell({ title: `${x.t} | Guess First`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/units/${u.id}/">Unit ${u.no}: ${esc(u.title)}</a></nav>
 <header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for grades ${x.l.replace("-", "&ndash;")} and curious adults &middot; about 5 minutes</p></header>
