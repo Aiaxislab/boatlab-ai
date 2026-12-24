@@ -340,7 +340,7 @@ Macro photo of many small gas bubbles rising through clear liquid, realistic pho
 Puffy white cumulus clouds with flat bases over green hills on a sunny day, realistic photo, no text, no logos, landscape 16:9
 ```
 
-**how-hurricanes-get-power.jpg** — Where do hurricanes get their power?
+**how-hurricanes-get-power.jpg** — Where do typhoons and hurricanes get their power?
 
 ```text
 Satellite style view of a large hurricane with a clear eye over dark blue ocean, realistic image, no text, no logos, landscape 16:9

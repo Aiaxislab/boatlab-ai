@@ -3,8 +3,8 @@ const comp = (x, y, w, h, k = 4) => { let s = ""; for (let i = 0; i < k * 9; i++
 
 export default {
   id: "sound", title: "Sound & Waves", icon: "sound", color: C.pur, blurb: "Every sound is a shake that travels. Learn to see music, echoes and sirens as waves.",
-  ngss: "1-PS4-1, 4-PS4-1, MS-PS4-1, MS-PS4-2", lessons: [
-{ s: "what-is-sound", t: "What is sound made of?", l: "4-5", d: "Sound is a shake passed from molecule to molecule. See why space is silent and why a taiko drum moves your chest.",
+  topics: "Physics: sound, vibration, waves", lessons: [
+{ s: "what-is-sound", t: "What is sound made of?", l: "9-11", d: "Sound is a shake passed from molecule to molecule. See why space is silent and why a taiko drum moves your chest.",
   g: ["A spaceship explodes in a movie with a loud boom. In real space you would hear...", ["A louder boom", "Nothing", "An echo"], 1, "There is no air to carry the vibration to your ears."],
   big: "Something shakes, the shake travels through matter, and your ear feels it.",
   fig: () => E(60, 130, 22, 62, C.org, C.ink, 3) + E(48, 130, 14, 52, C.cream, C.ink, 2) + P("M92 95q10 35 0 70M104 85q14 45 0 90", "none", C.red, 3) + comp(125, 90, 260, 80) + P("M410 100C450 80 460 140 430 160C425 175 410 175 412 158", C.sand, C.ink, 3) + T(60, 225, "drum skin|shakes", { s: 14 }) + T(435, 205, "ear", { s: 14 }) + T(255, 30, "air molecules: squeezed and spread", { s: 14, b: 1 }) + tag(188, 90, 190, 60, "squeezed") + tag(220, 170, 225, 205, "spread out") + A(150, 235, 370, 235, C.red, 4) + T(260, 260, "the wave travels", { s: 14 }),
@@ -15,7 +15,7 @@ export default {
   q: [["What must happen for a sound to start?", "Something must vibrate."], ["Why is there no sound in empty space?", "There is no matter to carry the wave."], ["Does air travel from a drum to your ear?", "No. It rocks back and forth while the wave passes."]],
   k: [["vibration", "a quick back-and-forth motion"], ["sound wave", "a pattern of squeezed and spread-out matter that travels"]], ph: "Japanese taiko drummer mid-strike on a large drum on stage, dramatic light, realistic photo" },
 
-{ s: "why-notes-are-high-or-low", t: "Why do small instruments sound higher?", l: "4-5", d: "Pitch is how often something shakes. Compare a violin and a bass, and see high, low, loud and quiet as waves.",
+{ s: "why-notes-are-high-or-low", t: "Why do small instruments sound higher?", l: "9-11", d: "Pitch is how often something shakes. Compare a violin and a bass, and see high, low, loud and quiet as waves.",
   g: ["You shorten a guitar string by pressing a fret. The note gets...", ["Higher", "Lower", "Louder"], 0, "A shorter string vibrates more times each second."],
   big: "Fast shaking makes high notes. Big shaking makes loud notes.",
   fig: () => R(10, 10, 460, 125, C.sky, null, 10) + R(10, 145, 460, 125, C.pink, null, 10) + TL(22, 36, "low note", { b: 1, s: 14 }) + wave(22, 222, 85, 26, 100, C.blue) + TL(258, 36, "high note", { b: 1, s: 14 }) + wave(258, 458, 85, 26, 33, C.blue) + TL(22, 171, "quiet note", { b: 1, s: 14 }) + wave(22, 222, 220, 9, 50, C.red) + TL(258, 171, "loud note", { b: 1, s: 14 }) + wave(258, 458, 220, 32, 50, C.red) + T(240, 128, "more waves each second = higher", { s: 14 }) + T(240, 265, "taller waves = louder", { s: 14, halo: C.pink }),
@@ -26,18 +26,18 @@ export default {
   q: [["What does 440 Hz mean?", "440 vibrations each second."], ["Name two ways to raise a string's pitch.", "Shorten it or tighten it."], ["What changes when you play the same note louder?", "The amplitude."]],
   k: [["frequency", "the number of vibrations per second"], ["amplitude", "the size of a vibration"]], ph: "Close-up of violin strings and bridge with warm light, realistic photo" },
 
-{ s: "how-far-away-is-lightning", t: "How far away is that lightning?", l: "4-5", d: "Light is almost instant. Sound takes three seconds per kilometer. That gap tells how far away a storm is.",
+{ s: "how-far-away-is-lightning", t: "How far away is that lightning?", l: "9-11", d: "Light is almost instant. Sound takes three seconds per kilometer. That gap tells how far away a storm is.",
   g: ["You see a flash and hear thunder 6 seconds later. How far was it?", ["About 200 m", "About 2 km", "About 20 km"], 1, "Sound covers about 1 km every 3 seconds, so 6 seconds is 2 km."],
   big: "Every 3 seconds between flash and thunder means about 1 kilometer.",
   fig: () => bg(C.sky) + ground(215, C.leaf) + cloud(70, 60, 1.3, "#8d99ab") + P("M70 85L55 125L78 125L62 212", "none", C.yel, 6) + person(420, 204, .9, C.org) + A(95, 115, 395, 115, C.yel, 6) + T(245, 102, "light: almost instant", { s: 14, b: 1 }) + [130, 160, 190, 220, 250].map((x) => P(`M${x} 145q14 22 0 44`, "none", C.blue, 3)).join("") + A(262, 167, 330, 167, C.blue, 4) + T(350, 140, "sound: 340 m each second", { s: 14 }) + L(70, 240, 420, 240, C.ink, 2) + [[70, "0"], [187, "3 s"], [303, "6 s"], [420, "9 s"]].map(([x, t]) => L(x, 234, x, 246, C.ink, 2) + T(x, 264, t, { s: 14 })).join("") + T(128, 234, "1 km", { s: 14 }) + T(245, 234, "2 km", { s: 14 }) + T(361, 234, "3 km", { s: 14 }),
   cap: "The flash reaches you in about ten millionths of a second. The thunder needs 9 seconds.",
   st: [["Two runners", "Lightning makes light and sound at the same moment."], ["Light wins", "Light travels 300,000 km per second. Over a few kilometers that is no delay you could notice."], ["Sound walks", "In air at about 15°C, the *speed of sound* is around 340 m/s, or 1 km in about 3 seconds."], ["The material matters", "Sound is about four times faster in water and around fifteen times faster in steel, because the particles are linked more tightly."]],
-  n: ["In miles", "Sound takes about 5 seconds per mile. A gap of 10 seconds means the storm is 2 miles away."],
+  n: ["Is it coming closer?", "First gap: 12 seconds, and 12 ÷ 3 = 4 km. Next gap: 6 seconds, and 6 ÷ 3 = 2 km. The storm is moving toward you."],
   mix: ["If the storm is 10 km away I am safe outside.", "Lightning can strike more than 10 km from the rain. If you hear thunder at all, go indoors."],
   q: [["Thunder comes 9 seconds after the flash. How far is the storm?", "About 3 km."], ["Why do we see the flash first?", "Light is almost a million times faster than sound."], ["Where is sound faster, in air or in steel?", "In steel."]],
   k: [["speed of sound", "about 340 meters per second in air"], ["speed of light", "about 300,000 kilometers per second in space"]] },
 
-{ s: "how-echoes-help-bats-hunt", t: "How do bats fly in the dark?", l: "4-5", d: "Bats shout and listen. Echoes tell them where a moth is. Ships use the same trick to map the seafloor.",
+{ s: "how-echoes-help-bats-hunt", t: "How do bats fly in the dark?", l: "9-11", d: "Bats shout and listen. Echoes tell them where a moth is. Ships use the same trick to map the seafloor.",
   g: ["A bat's echo comes back sooner than before. The moth is...", ["Closer", "Farther", "Bigger"], 0, "Less time means a shorter trip."],
   big: "Time the echo, and you know the distance.",
   fig: () => bg(C.night) + G(75, 120, P("M0 0C-15-30-45-35-60-10C-45-15-38-5-35 8C-25 0-12 2-8 12z", C.soil, "#fff", 1.5) + P("M0 0C15-30 45-35 60-10C45-15 38-5 35 8C25 0 12 2 8 12z", C.soil, "#fff", 1.5) + E(0, 6, 9, 15, C.soil, "#fff", 1.5) + P("M-7-8L-9-20L-2-12L2-12L9-20L7-8z", C.soil, "#fff", 1.5)) + G(405, 120, E(0, 0, 6, 14, C.sand, C.ink, 1.5) + E(-12, -4, 12, 8, C.cream, C.ink, 1.5) + E(12, -4, 12, 8, C.cream, C.ink, 1.5)) + [150, 175, 200, 225].map((x) => P(`M${x} 75q18 25 0 50`, "none", C.yel, 3)).join("") + A(240, 100, 350, 100, C.yel, 4) + T(250, 60, "call goes out", { c: "#fff", s: 14 }) + [345, 322, 299].map((x) => P(`M${x} 145q-14 18 0 36`, "none", "#8fd3f4", 3)).join("") + A(285, 163, 150, 163, "#8fd3f4", 4) + T(250, 205, "echo comes back", { c: "#fff", s: 14 }) + T(240, 250, "distance = speed × time ÷ 2", { c: "#fff", b: 1 }),
@@ -48,7 +48,7 @@ export default {
   q: [["Why divide by two?", "The sound goes there and back."], ["What is ultrasound?", "Sound with a frequency above human hearing."], ["Why does an empty room echo more than a furnished one?", "Soft furniture absorbs sound instead of reflecting it."]],
   k: [["echo", "a sound that has bounced back"], ["sonar", "finding things underwater with sound"]] },
 
-{ s: "why-sirens-change-pitch", t: "Why does a siren drop as it passes?", l: "6-8", d: "The siren never changes. The waves get squeezed in front and stretched behind. This is the Doppler effect.",
+{ s: "why-sirens-change-pitch", t: "Why does a siren drop as it passes?", l: "11-14", d: "The siren never changes. The waves get squeezed in front and stretched behind. This is the Doppler effect.",
   g: ["What does the ambulance driver hear?", ["A falling pitch", "A steady siren", "A rising pitch"], 1, "The driver moves along with the siren, so its pitch does not shift."],
   big: "Moving toward you squeezes the waves together. Moving away stretches them.",
   fig: () => bg(C.sky) + ground(225, C.fog) + [[245, 26], [225, 54], [205, 82], [185, 110]].map(([x, r]) => O(x, 150, r, "none", C.blue, 2.5)).join("") + car(262, 235, 1.1, C.white) + R(252, 184, 18, 10, C.red, C.ink, 3) + A(312, 208, 365, 208, C.red, 5) + person(440, 222, .9, C.org) + person(35, 222, .9, C.grn) + T(420, 100, "squeezed:|higher", { s: 14, b: 1 }) + T(52, 40, "stretched:|lower", { s: 14, b: 1 }) + T(240, 268, "Each circle started where the car was at that moment.", { s: 14, halo: C.fog }),
@@ -59,7 +59,7 @@ export default {
   q: [["Is the sound itself slower behind the car?", "No. Its speed is the same. Only the spacing of the waves differs."], ["What would you hear if you moved with the siren?", "The normal pitch."], ["Light from most galaxies is shifted toward red. What does that suggest?", "They are moving away from us as space expands."]],
   k: [["Doppler effect", "the change in frequency when a wave source and a listener move relative to each other"], ["frequency", "the number of vibrations per second"]] },
 
-{ s: "why-pushing-a-swing-works", t: "How can tiny pushes make a big swing?", l: "6-8", d: "Push at the right moment and small pushes add up. Resonance runs swings, violins and radios, and worries engineers.",
+{ s: "why-pushing-a-swing-works", t: "How can tiny pushes make a big swing?", l: "11-14", d: "Push at the right moment and small pushes add up. Resonance runs swings, violins and radios, and worries engineers.",
   g: ["To swing a friend higher, you should push...", ["As hard as possible, any time", "Gently, once each swing", "Twice as often as the swing"], 1, "Small pushes in time with the swing add energy each round."],
   big: "Everything has a favorite rhythm. Push in that rhythm and the motion grows.",
   fig: () => R(30, 25, 190, 8, C.ink) + L(40, 30, 25, 225, C.ink, 4) + L(210, 30, 225, 225, C.ink, 4) + L(125, 33, 70, 175, C.mut, 2) + L(125, 33, 180, 175, C.mut, 2, true) + G(70, 175, person(0, 0, .8, C.red), { r: 20 }) + AQ(75, 205, 125, 235, 178, 205, C.blue, 3) + A(20, 150, 50, 160, C.org, 5) + T(125, 262, "one push each swing", { s: 14 }) + graph({ x: 285, y: 50, w: 175, h: 150, xl: "pushes per second", yl: "", s: [{ f: (x) => Math.min(1, 0.012 / ((x - .5) ** 2 + 0.013)), c: C.red }] }) + T(372, 34, "natural frequency", { s: 14, b: 1 }) + T(372, 245, "small push,|huge swing at the peak", { s: 14 }),
@@ -69,7 +69,7 @@ export default {
   q: [["What is natural frequency?", "The rhythm at which something shakes when left alone."], ["What sets a swing's rhythm?", "Mostly the length of its ropes."], ["How does a radio pick one station?", "Its circuit is tuned to resonate at that station's frequency."]],
   k: [["resonance", "a big motion caused by pushes at the natural frequency"], ["natural frequency", "the rhythm at which an object shakes by itself"]], ph: "Child on a playground swing at the highest point, a parent about to push, golden light, seen from behind, realistic photo" },
 
-{ s: "how-speakers-and-noise-canceling-work", t: "How can headphones erase noise?", l: "6-8", d: "Speakers turn current into shaking air. Noise-canceling headphones add a mirror-image wave, and the two sounds vanish.",
+{ s: "how-speakers-and-noise-canceling-work", t: "How can headphones erase noise?", l: "11-14", d: "Speakers turn current into shaking air. Noise-canceling headphones add a mirror-image wave, and the two sounds vanish.",
   g: ["Noise-canceling headphones make quiet by...", ["Blocking air completely", "Playing extra sound", "Slowing sound down"], 1, "They play the opposite wave, and the two add up to almost nothing."],
   big: "Add a wave to its exact opposite and you get silence.",
   fig: () => TL(12, 30, "noise from outside", { s: 14 }) + wave(180, 460, 40, 24, 70, C.red) + T(150, 90, "+", { b: 1, s: 24 }) + TL(12, 105, "opposite wave", { s: 14 }) + TL(12, 122, "from the speaker", { s: 14 }) + wave(180, 460, 110, -24, 70, C.blue) + L(15, 152, 465, 152, C.ink, 2) + TL(12, 178, "what you hear", { s: 14, b: 1 }) + L(180, 173, 460, 173, C.grn, 4) + G(120, 236, magnet(-60, -14, 50, 28) + coil(-4, -10, 26, 3, C.org, 20) + P("M26-10L60-34V34L26 10z", C.fog, C.ink)) + [195, 207, 219].map((x) => P(`M${x} 218q9 18 0 36`, "none", C.blue, 3)).join("") + TL(240, 232, "speaker: a magnet, a coil and", { s: 14 }) + TL(240, 250, "a cone that shakes the air", { s: 14 }),
