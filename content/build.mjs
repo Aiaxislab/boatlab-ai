@@ -8,6 +8,7 @@ import { join, dirname } from "node:path";
 import { NAME, SITE, shell, crumbs, lessonPage, esc, plain } from "./page.mjs";
 import * as pages from "./pages.mjs";
 import * as math from "./math/pages.mjs";
+import * as books from "./books.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), src = join(root, "site/main"), out = join(root, "dist"), udir = join(root, "content/units");
 const errors = [];
@@ -32,7 +33,7 @@ for (const x of all) {
   if (/NaN|undefined/.test(x.fig())) bad("図に NaN か undefined");
 }
 
-errors.push(...math.check());
+errors.push(...math.check(), ...books.check());
 
 // ---- 設定 ----
 const conf = readFileSync(join(src, "assets/config.js"), "utf8");
@@ -40,7 +41,7 @@ const adsClient = (conf.match(/^\s*client:\s*"([^"]*)"/m) || [])[1] || "", adsOn
 if (adsClient && !/^ca-pub-\d{10,20}$/.test(adsClient)) errors.push("config.js の client は ca-pub- で始まる番号にする");
 const hash = createHash("sha256");
 for (const f of readdirSync(join(src, "assets")).sort()) hash.update(readFileSync(join(src, "assets", f)));
-const cfg = { v: hash.digest("hex").slice(0, 8), adsClient, adsOn, date: "2026-12-24" };
+const cfg = { v: hash.digest("hex").slice(0, 8), adsClient, adsOn, books: books.any(), date: "2026-12-24" };
 
 // ---- 書き出し ----
 rmSync(out, { recursive: true, force: true });
@@ -86,6 +87,7 @@ put("/lessons/", shell({ title: `All ${all.length} science lessons with diagrams
 for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title}: how it works, in ${u.lessons.length} picture lessons | ${NAME}`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, key words and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
 for (const x of all) put(`/learn/${x.s}/`, lessonPage(x, x.u, all, cfg, photos[x.s]?.html), { images: [`/og/${x.s}.png`, ...(photos[x.s] ? [`/photos/${photos[x.s].name}`] : [])], date: x.date || cfg.date });
 for (const [path, html, images] of math.pages(cfg)) put(path, html, { images, date: cfg.date });
+if (cfg.books) put("/books/", shell({ title: `Our books: role-play foreign languages | ${NAME}`, desc: "Kindle books by the makers of this site, with links to Amazon.com. Role-play foreign languages and more.", path: "/books/", main: books.page(), cfg, ld: [crumbs([["Home", "/"], ["Our books", "/books/"]])] }));
 const words = pages.wordsPage(all);
 put("/words/", shell({ title: `Science key words in plain English | ${NAME}`, desc: `${words.n} science words explained in one short sentence each, with a link to a picture lesson.`, path: "/words/", main: words.html, cfg, ld: [crumbs([["Home", "/"], ["Key words", "/words/"]])] }));
 put("/quests/why-uchimizu/", shell({ title: `Why does splashing water cool a street? | ${NAME}`, desc: "A 5-minute interactive science story about uchimizu, the Japanese summer custom of sprinkling water, and how evaporation cools.", path: "/quests/why-uchimizu/", main: pages.quest, cfg, scripts: ["quest-engine", "uchimizu"] }));

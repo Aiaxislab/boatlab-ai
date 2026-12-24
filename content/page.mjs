@@ -54,7 +54,7 @@ ${ld.map(json).join("\n")}
 ${main}
 </main>
 <footer><div class="in">
-  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
+  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
   <p class="note">For general reference only. The pages are made with the help of AI and may contain mistakes, so please check anything important with another source. <a href="/terms">Terms of use</a></p>
   <p>&copy; Jitsuyo Learning Institute</p>
 </div></footer>
