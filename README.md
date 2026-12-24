@@ -1,4 +1,4 @@
-# Guess First（aiaxislab.win）
+# Guess First Global（aiaxislab.win）
 
 子ども向けの科学クエストサイト（英語）と、自分用のFXアドバイザー（非公開）が入っています。
 
