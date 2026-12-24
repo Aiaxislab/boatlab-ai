@@ -1,6 +1,7 @@
 // ページの型。1課 = 予想 → ポイント → 図解 → しくみ → 計算 → よくあるかんちがい → 確認問題。実験の手順は載せない
 import { readFileSync, existsSync } from "node:fs";
 
+export const NAME = "Guess First Global"; // サイトの名前。ここを変えると全ページに効く（og/ の画像は og.mjs で作り直す）
 export const SITE = "https://aiaxislab.win";
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // *語* は赤シートで隠せるキーワード
@@ -31,7 +32,7 @@ export function shell({ title, desc, path, main, cfg, ld = [], og, scripts = [],
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <meta name="robots" content="max-image-preview:large">`}
-<meta property="og:site_name" content="Guess First Global">
+<meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
@@ -46,7 +47,7 @@ ${ld.map(json).join("\n")}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
-  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>Guess First Global<small>How everyday things work</small></span></a>
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>How everyday things work</small></span></a>
   <nav aria-label="Main"><a href="/lessons/">All lessons</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>
 </div></header>
 <main id="main">
@@ -88,21 +89,21 @@ ${x.jp ? `<aside class="japan"><h2>Japan notebook</h2><p>${esc(x.jp)}</p></aside
 <section class="sec"><h2>Key words</h2><dl class="words">${x.k.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>`;
 }
 
-export const lcard = (x) => `<a class="lcard" href="/learn/${x.s}/" data-id="${x.s}"><img src="/thumbs/${x.s}.svg" alt="" width="480" height="280" loading="lazy" decoding="async"><span>${x.no} &middot; Grades ${x.l.replace("-", "&ndash;")}</span><h3>${esc(x.t)}</h3></a>`;
+export const lcard = (x) => `<a class="lcard" href="/learn/${x.s}/" data-id="${x.s}"><img src="/thumbs/${x.s}.svg" alt="" width="480" height="280" loading="lazy" decoding="async"><span>${x.no} &middot; Ages ${x.l.replace("-", "&ndash;")}</span><h3>${esc(x.t)}</h3></a>`;
 
 export function lessonPage(x, u, all, cfg, photo) {
   const i = all.indexOf(x), prev = all[i - 1], next = all[i + 1], path = `/learn/${x.s}/`;
   const others = u.lessons.filter((o) => o !== x), k = u.lessons.indexOf(x), rel = [0, 1, 2].map((d) => others[(k + d) % others.length]);
-  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", educationalLevel: `Grades ${x.l}`, typicalAgeRange: "9-", about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
-  return shell({ title: `${x.t} | Guess First Global`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
+  const ld = [{ "@context": "https://schema.org", "@type": ["LearningResource", "Article"], headline: x.t, name: x.t, description: x.d, url: SITE + path, image: `${SITE}/og/${x.s}.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Lesson", typicalAgeRange: x.l, about: u.title, teaches: plain(x.big), keywords: x.k.map((w) => w[0]).join(", "), author: { "@type": "Organization", name: "Jitsuyo Learning Institute", url: SITE + "/about" }, publisher: { "@type": "Organization", name: "Jitsuyo Learning Institute", url: SITE + "/" }, datePublished: x.date || cfg.date, dateModified: x.date || cfg.date }, crumbs([["Home", "/"], [u.title, `/units/${u.id}/`], [x.t, path]])];
+  return shell({ title: `${x.t} | ${NAME}`, desc: x.d, path, cfg, ld, og: `/og/${x.s}.png`, scripts: ["lesson"], main: `<article class="in lesson" data-id="${x.s}" style="--u:${u.color}">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/units/${u.id}/">Unit ${u.no}: ${esc(u.title)}</a></nav>
-<header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for grades ${x.l.replace("-", "&ndash;")} and curious adults &middot; about 5 minutes</p></header>
+<header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for ages ${x.l.replace("-", "&ndash;")} and curious adults &middot; about 5 minutes</p></header>
 ${lessonBody(x, u, { photo })}
 <p class="stampbox"><button type="button" class="btn" data-stamp hidden>I can explain this. Stamp it!</button></p>
 <nav class="pn" aria-label="Previous and next lesson">${prev ? `<a href="/learn/${prev.s}/"><small>Previous</small>${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="/learn/${next.s}/"><small>Next</small>${esc(next.t)}</a>` : "<span></span>"}</nav>
 <div class="ad-slot" data-ad="lessonEnd" hidden></div>
 <section><h2>More from ${esc(u.title)}</h2><div class="lcards">${rel.map(lcard).join("")}</div></section>
-<details class="parents"><summary>For parents and teachers</summary><p>This unit relates to these US science standards (NGSS): ${esc(u.ngss)}. Ask your child to explain the diagram out loud without reading the text. Quiz answers are on this page. You may print it for your own class.</p></details>
+<details class="parents"><summary>For parents and teachers</summary><p>School topics in this unit: ${esc(u.topics)}. Ask your child to explain the diagram out loud without reading the text. Quiz answers are on this page. You may print it for your own class.</p></details>
 </article>` });
 }
 export { plain };

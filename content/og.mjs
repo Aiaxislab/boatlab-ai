@@ -5,6 +5,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import sharp from "sharp";
+import { NAME } from "./page.mjs";
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, "../site/main/og"), only = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -16,7 +17,7 @@ const b = await chromium.launch(process.env.CHROME ? { executablePath: process.e
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [s, t, sub, fig] of jobs) {
   if (only.length && !only.includes(s)) continue;
-  await p.setContent(`<style>*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#1f3a68;color:#fff;font-family:Inter,Roboto,Arial,sans-serif;display:grid;grid-template-columns:430px 1fr;gap:36px;align-items:center;padding:36px;border-bottom:16px solid #c4432b}h1{font-size:${t.length > 48 ? 42 : 50}px;line-height:1.14;margin:14px 0 26px;font-weight:700}p{margin:0;font-size:22px;color:#9fdcf7}b{font-size:26px}svg{width:100%;background:#fff;border-radius:18px;padding:10px;display:block}</style><div><p>${esc(sub)}</p><h1>${esc(t)}</h1><b>Guess First Global</b></div><svg viewBox="0 0 480 280">${fig}</svg>`);
+  await p.setContent(`<style>*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#1f3a68;color:#fff;font-family:Inter,Roboto,Arial,sans-serif;display:grid;grid-template-columns:430px 1fr;gap:36px;align-items:center;padding:36px;border-bottom:16px solid #c4432b}h1{font-size:${t.length > 48 ? 42 : 50}px;line-height:1.14;margin:14px 0 26px;font-weight:700}p{margin:0;font-size:22px;color:#9fdcf7}b{font-size:26px}svg{width:100%;background:#fff;border-radius:18px;padding:10px;display:block}</style><div><p>${esc(sub)}</p><h1>${esc(t)}</h1><b>${NAME}</b></div><svg viewBox="0 0 480 280">${fig}</svg>`);
   await sharp(await p.screenshot()).png({ palette: true, colours: 64, effort: 7 }).toFile(join(out, s + ".png"));
 }
 await b.close();

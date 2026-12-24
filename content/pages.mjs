@@ -1,13 +1,13 @@
 // 課のほかのページの中身
-import { esc, icon, svg, lcard, SITE } from "./page.mjs";
+import { NAME, esc, icon, svg, lcard, SITE } from "./page.mjs";
 
 export function home(units, all) {
   const pick = ["why-metal-feels-cold", "what-causes-lightning", "how-a-kotatsu-keeps-you-warm", "how-maglev-trains-float", "why-the-sky-is-blue", "why-satellites-dont-fall", "how-your-heart-pumps", "how-soap-works"].map((s) => all.find((x) => x.s === s)).filter(Boolean);
   const hero = all.find((x) => x.s === "how-a-kotatsu-keeps-you-warm");
   return `<section class="hero"><div class="in wide two">
-  <div><p class="eyebrow">Everyday mechanisms, explained with pictures</p>
+  <div><p class="eyebrow">For curious minds everywhere</p>
   <h1>Guess first.<br>Then see how it works.</h1>
-  <p class="lead">What is going on inside a toaster, a storm cloud or your own eye? ${all.length} free picture lessons in the style of Japanese study guides, for curious people of any age. Suggested for students from about grade 4 up.</p>
+  <p class="lead">What is going on inside a toaster, a storm cloud or your own eye? ${all.length} free picture lessons in the style of Japanese study guides, for curious people of any age. Suggested for ages 9 and up, in any country.</p>
   <a class="btn" href="/lessons/">Pick a lesson</a><a class="btn ghost" href="/learn/${all[0].s}/">Start at Lesson ${all[0].no}</a></div>
   <a class="heroart" href="/learn/${hero.s}/">${svg(hero.fig(), "Cutaway drawing of a kotatsu, a heated Japanese table")}<span>${esc(hero.t)}</span></a>
 </div></section>
@@ -23,7 +23,7 @@ export function home(units, all) {
 export const lessonsIndex = (units, all) => `<section class="in wide">
 <h1>All ${all.length} lessons</h1>
 <p class="lead">Every lesson starts with a question about how something works. Read them in order like a book, or jump to whatever makes you curious.</p>
-<div class="filter" hidden><label for="q">Find a lesson</label><input id="q" type="search" placeholder="magnet, rainbow, heart..." autocomplete="off"><label for="g">Grades</label><select id="g"><option value="">All</option><option value="4-5">4&ndash;5</option><option value="6-8">6&ndash;8</option></select><p id="count" role="status"></p></div>
+<div class="filter" hidden><label for="q">Find a lesson</label><input id="q" type="search" placeholder="magnet, rainbow, heart..." autocomplete="off"><label for="g">Ages</label><select id="g"><option value="">All</option><option value="9-11">9&ndash;11</option><option value="11-14">11&ndash;14</option></select><p id="count" role="status"></p></div>
 ${units.map((u) => `<section class="ublock" style="--u:${u.color}"><h2>${icon(u.icon)}<a href="/units/${u.id}/">${u.no}. ${esc(u.title)}</a></h2><ol class="toc">${u.lessons.map((x) => `<li data-id="${x.s}" data-g="${x.l}" data-w="${esc((x.t + " " + x.k.map((k) => k[0]).join(" ") + " " + u.title).toLowerCase())}"><span>${x.no}</span><a href="/learn/${x.s}/">${esc(x.t)}</a></li>`).join("")}</ol></section>`).join("")}
 </section>`;
 
@@ -59,20 +59,20 @@ export const quest = `<section class="in quest">
 </section>`;
 
 export const simple = (units, all, cfg) => ({
-  about: ["About", "Who makes Guess First Global, how the lessons are made, and how to report a mistake.", `<h1>About</h1>
-<p>Guess First Global is a free collection of picture lessons about how everyday things work. It is for anyone who is curious, adults included, and we suggest it for students in about grades 4 to 8. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
+  about: ["About", `Who makes ${NAME}, how the lessons are made, and how to report a mistake.`, `<h1>About</h1>
+<p>${NAME} is a free collection of picture lessons about how everyday things work. It is for anyone who is curious, adults included, and we suggest it for students of about 9 to 14, wherever they go to school. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
 <h2>Who makes it</h2><p>It is run by <b>Jitsuyo Learning Institute</b> (実用学習研究所), a small independent project in Japan.</p>
+<h2>Made for readers around the world</h2><p>The lessons use metric units and plain English, and they are not tied to one country's school system. Things that differ from place to place, such as the voltage at home, are described as examples. The Japan notebook adds a small story from where the site is made.</p>
 <h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale. No outside expert has checked the lessons, so treat them as general reference: they may contain mistakes.</p>
 <h2>Found a mistake?</h2><p>We want to fix it. Please <a href="/contact">write to us</a> with the lesson number. As a rule we are not able to reply, but reports help us correct the lessons.</p>`],
-  parents: ["For parents and teachers", "How to use Guess First Global at home or in class, what kind of information it is, and the standards each unit relates to.", `<h1>For parents and teachers</h1>
-<p>Guess First Global is built around one habit: <b>make a prediction before you look up the answer.</b> A wrong guess is a good start, because it gives the explanation something to correct.</p>
+  parents: ["For parents and teachers", `How to use ${NAME} at home or in class, what kind of information it is, and the school topics each unit covers.`, `<h1>For parents and teachers</h1>
+<p>${NAME} is built around one habit: <b>make a prediction before you look up the answer.</b> A wrong guess is a good start, because it gives the explanation something to correct.</p>
 <h2>How to use one lesson</h2><ol><li>Read the question together and let your child choose A, B or C. Ask why.</li><li>Cover the text and let them explain the diagram.</li><li>Read the steps, then switch on the red sheet to hide key words and say them aloud.</li><li>Finish with the three questions.</li></ol>
 <h2>What this site is</h2><p>The lessons explain how things work, with words and diagrams only. They are general reference and may contain mistakes, so please check important facts in a textbook or another source.</p>
-<h2>US standards</h2><p>These are the Next Generation Science Standards (NGSS) that each unit relates to. This is our own reading, to help you plan. The site covers the ideas behind them, not every skill they ask for.</p>
-<div class="scroll"><table><thead><tr><th>Unit</th><th>Related standards</th></tr></thead><tbody>${units.map((u) => `<tr><td><a href="/units/${u.id}/">${esc(u.title)}</a></td><td>${esc(u.ngss)}</td></tr>`).join("")}</tbody></table></div>
-<p class="muted">NGSS is a registered trademark of WestEd. Neither WestEd nor the lead states and partners that developed the standards were involved in making this site or endorse it.</p>
+<h2>Where it fits at school</h2><p>Countries teach these topics in different years and under different names, so match a unit by its topic, not by a school year. The ages on each lesson are only a suggestion.</p>
+<div class="scroll"><table><thead><tr><th>Unit</th><th>Subject and topics</th></tr></thead><tbody>${units.map((u) => `<tr><td><a href="/units/${u.id}/">${esc(u.title)}</a></td><td>${esc(u.topics)}</td></tr>`).join("")}</tbody></table></div>
 <h2>Privacy</h2><p>No accounts and no names. Stamps are saved only in your own browser. See the <a href="/privacy">privacy policy</a>.</p>`],
-  privacy: ["Privacy policy", "What Guess First Global does and does not collect.", `<h1>Privacy policy</h1>
+  privacy: ["Privacy policy", `What ${NAME} does and does not collect.`, `<h1>Privacy policy</h1>
 <p>This site is run by Jitsuyo Learning Institute (実用学習研究所). Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>
 <h2>Saved in your browser</h2><p>Which lessons and quests you finished is stored in your own browser (local storage). It is not sent to us. Clearing your browser data removes it.</p>
 <h2>Server logs</h2><p>Our hosting provider, Cloudflare, processes technical data such as IP address, browser type and access time to deliver and protect the site.</p>
@@ -80,14 +80,14 @@ export const simple = (units, all, cfg) => ({
 <h2>Ads and analytics</h2>${cfg.adsOn ? `<p>This site shows ads from Google AdSense, which help keep it free. We ask Google to treat every page as directed to children. Google states that it then turns off personalized advertising and remarketing for these requests.</p><p>To show and measure ads, Google may still use cookies or similar identifiers, for example to limit how often an ad appears and to prevent fraud. Google explains this at <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>. A grown-up can block or delete cookies in the browser settings.</p><p>We use no analytics tools of our own.</p>` : `<p>This site currently shows no ads and uses no analytics or tracking tools of its own. If that changes, we will update this page first. Any ads would be requested as child-directed, without interest-based targeting.</p>`}
 <h2>Questions from parents</h2><p>Write to <a href="mailto:ohmizuao.artemis@gmail.com">ohmizuao.artemis@gmail.com</a> with "Privacy" in the subject line. We respond to requests about a child's personal information, although we are not able to reply to other messages as a rule.</p>
 <p class="muted">Updated: December 2026</p>`],
-  terms: ["Terms of use", "Terms of use for Guess First Global.", `<h1>Terms of use</h1>
+  terms: ["Terms of use", `Terms of use for ${NAME}.`, `<h1>Terms of use</h1>
 <p>By using this site you agree to these terms.</p>
 <h2>For reading and learning</h2><p>The lessons explain ideas. They are general reference. They are not instructions for doing, repairing or building anything, and they are not professional, safety or medical advice. How you use the information is your own choice and responsibility. For children, that choice belongs to a parent or guardian.</p>
 <h2>No guarantees</h2><p>The content is made with the help of AI. We try to be accurate, but it may contain mistakes and we cannot guarantee it. Please check anything important with another source. Diagrams and interactive models are simplified models, not real measurements. To the extent the law allows, we are not liable for loss or damage from using the site.</p>
 <h2>Content</h2><p>You may use and print the lessons at home and in your own classroom. Please do not republish or sell them without permission.</p>
 <h2>Changes</h2><p>We may change the site or these terms at any time.</p>
 <p class="muted">Updated: December 2026</p>`],
-  contact: ["Contact", "How to contact Guess First Global.", `<h1>Contact</h1>
+  contact: ["Contact", `How to contact ${NAME}.`, `<h1>Contact</h1>
 <p>Thank you for visiting. Grown-ups can write to us at <a href="mailto:ohmizuao.artemis@gmail.com">ohmizuao.artemis@gmail.com</a>.</p>
 <p><b>We are a very small team, so as a rule we are not able to reply to messages.</b> We are sorry about that. Your comments and corrections are still welcome, and we are grateful to everyone who takes the time to write.</p>
 <h2>Privacy and legal requests</h2><p>These are the exception. If you are a parent or guardian asking about your child's personal information, or you have a legal or copyright notice, please put "Privacy" or "Legal" in the subject line. We will respond to these.</p>
