@@ -3,7 +3,7 @@
 window.GF_CONFIG = {
   ads: {
     enabled: false,
-    client: "", // 例: "ca-pub-0000000000000000"
+    client: "ca-pub-3816669372557510",
     slot: "", // 広告ユニットの番号。広告ゾーンは1ページに1か所だけ
   },
 };
