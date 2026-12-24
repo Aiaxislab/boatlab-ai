@@ -4,6 +4,6 @@ window.GF_CONFIG = {
   ads: {
     enabled: false,
     client: "", // 例: "ca-pub-0000000000000000"
-    slots: { home: "", questEnd: "", lesson: "", lessonEnd: "" },
+    slot: "", // 広告ユニットの番号。広告ゾーンは1ページに1か所だけ
   },
 };

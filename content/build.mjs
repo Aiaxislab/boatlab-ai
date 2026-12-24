@@ -112,6 +112,7 @@ for (const [p] of paths) {
   if (!desc) bad("説明文が無い");
   for (const v of [title, desc]) { if (heads.has(v)) bad(`題名か説明文が ${heads.get(v)} と同じ`); heads.set(v, p); }
   if ((s.match(/<h1[ >]/g) || []).length !== 1) bad("h1 は1ページに1つにする");
+  if ((s.match(/class="ad-zone"/g) || []).length > 1 || /ad-zone|adsbygoogle/.test(s.slice(s.indexOf("<main"), s.indexOf("</main>")))) bad("広告ゾーンは main の外に1つだけにする");
   if (!s.includes(`<link rel="canonical" href="${SITE}${p}">`)) bad("canonical が無いか違う");
   for (const m of s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(m[1]); } catch { bad("構造化データが壊れている"); }
 }
