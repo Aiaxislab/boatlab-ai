@@ -1,5 +1,6 @@
 // 運営者の本の紹介ページ（/books/）。shelves に本を足すと、ページ・メニュー・トップの案内が自動で出る。1冊も無い間は何も出ない
 //   asin（Amazon の URL の /dp/ のあとの10文字）を入れると、画像とボタンがその本のページにつながる。空の間は、著者名での検索結果につながる
+//   Amazon の共有用の短い URL（https://a.co/d/…）しか分からない本は、url に入れる
 //   表紙は site/main/books/<id>.jpg|png|webp に自分で用意した画像を置く（Amazon の画像を直接読み込まない）
 //   画像は横長（960×540）。子どもも見るサイトなので、表紙のお酒の場面は切り抜いて外す
 //   Amazon アソシエイトは子ども向けサイトでは使えない決まりなので、紹介料の付かないリンクだけにする
@@ -12,7 +13,7 @@ export const shelves = [
   { id: "role-play-languages", title: "Role-play foreign languages", blurb: "Practice speaking a language by playing a part in everyday scenes with a generative AI. AI tools have their own age rules, so a grown-up should check them first.", books: [
     { id: "korean", asin: "", t: "Roleplay Korean with Generative AI: Travel, K-Culture, Life & Work Edition", lang: "Korean", d: "Ready-to-use roleplay prompts for 45 scenes, from Korean barbecue and an idol fan event to neighbors and the office. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Korean." },
     { id: "italian", asin: "", t: "Roleplay Italian with Generative AI: Travel, Culture, Life & Work Edition", lang: "Italian", d: "Ready-to-use roleplay prompts for 45 scenes, with partners such as a barista in Rome, a pizza maker in Naples and an Italian client. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Italian." },
-    { id: "japanese", asin: "", t: "Roleplay Japanese with Generative AI: Japan Travel & Japanese Media Edition", lang: "Japanese", d: "Ready-to-use roleplay prompts for 43 scenes, from train stations and restaurants to classmates and fantasy worlds. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Japanese." },
+    { id: "japanese", asin: "", url: "https://a.co/d/0clnYQzS", t: "Roleplay Japanese with Generative AI: Japan Travel & Japanese Media Edition", sub: "Just Paste the Prompt and Speak Japanese with AI in 43 Scenes", lang: "Japanese", d: "Ready-to-use roleplay prompts for 43 scenes, from train stations and restaurants to classmates and fantasy worlds. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Japanese." },
     { id: "spanish", asin: "", t: "Roleplay Spanish with Generative AI: Travel, Culture & Work Edition", lang: "Spanish", d: "Ready-to-use roleplay prompts for 43 scenes, with partners such as a taco cook, a new neighbor and a business client. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Spanish." },
   ] },
 ];
@@ -21,7 +22,7 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), "../site/main/books");
 const covers = existsSync(dir) ? readdirSync(dir) : [];
 const cover = (b) => covers.find((f) => f.replace(/\.(jpe?g|png|webp)$/i, "") === b.id);
 const open = () => shelves.filter((s) => s.books.length);
-export const amazon = (b) => b.asin ? `https://www.amazon.com/dp/${b.asin}` : "https://www.amazon.com/s?k=Jitsuyo+Learning+Institute&i=digital-text";
+export const amazon = (b) => b.asin ? `https://www.amazon.com/dp/${b.asin}` : b.url || "https://www.amazon.com/s?k=Jitsuyo+Learning+Institute&i=digital-text";
 export const any = () => open().length > 0;
 
 export function check() {
@@ -29,7 +30,8 @@ export function check() {
   for (const b of shelves.flatMap((s) => s.books)) {
     if (!/^[a-z0-9-]+$/.test(b.id || "")) errors.push(`本「${b.t}」: id は英小文字にする`);
     if (b.asin && !/^[A-Z0-9]{10}$/.test(b.asin)) errors.push(`本 ${b.id}: asin は10文字の番号にする`);
-    for (const k of [b.id, b.asin].filter(Boolean)) { if (seen.has(k)) errors.push(`本 ${k}: 重複`); seen.add(k); }
+    if (b.url && !/^https:\/\/a\.co\/d\/\w+$/.test(b.url)) errors.push(`本 ${b.id}: url は https://a.co/d/… の形にする`);
+    for (const k of [b.id, b.asin, b.url].filter(Boolean)) { if (seen.has(k)) errors.push(`本 ${k}: 重複`); seen.add(k); }
     if (!b.t || !b.d) errors.push(`本 ${b.id}: 題名か説明が無い`);
   }
   return errors;
@@ -39,7 +41,7 @@ const out = (b, cls, html, more = "") => `<a${cls} href="${esc(amazon(b))}" targ
 const art = (b, alt) => cover(b) ? `<img src="/books/${cover(b)}" alt="${alt}" width="960" height="540" loading="lazy" decoding="async">` : `<div class="nocover" aria-hidden="true">${esc(b.t)}</div>`;
 // 画像とボタンの行き先は同じなので、読み上げと Tab 移動ではボタンだけを使う
 const card = (b) => `<li class="book" id="${b.id}">${out(b, "", art(b, ""), ' tabindex="-1" aria-hidden="true"')}
-<div>${b.lang ? `<span>${esc(b.lang)}</span>` : ""}<h3>${esc(b.t)}</h3><p>${esc(b.d)}</p>${out(b, ' class="btn"', b.asin ? "See the Kindle book on Amazon" : "Look for it on Amazon")}</div></li>`;
+<div>${b.lang ? `<span>${esc(b.lang)}</span>` : ""}<h3>${esc(b.t)}</h3>${b.sub ? `<p class="bsub">${esc(b.sub)}</p>` : ""}<p>${esc(b.d)}</p>${out(b, ' class="btn"', b.asin || b.url ? "See the Kindle book on Amazon" : "Look for it on Amazon")}</div></li>`;
 
 export const page = () => `<section class="in wide"><h1>Our books</h1>
 <p class="promo"><b>This page is advertising.</b> These are our own books, by the people who run ${NAME}. The pictures and buttons open Amazon.com, so please ask a grown-up first. You never need a book to use this site.</p>
