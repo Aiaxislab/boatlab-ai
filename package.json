@@ -2,8 +2,12 @@
   "name": "boatlab-ai",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "node content/build.mjs"
+  },
   "devDependencies": {
     "playwright": "1.48.2",
+    "sharp": "^0.35.6",
     "wrangler": "^4.20.0"
   }
 }

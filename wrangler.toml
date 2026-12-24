@@ -10,7 +10,7 @@ routes = [
 ]
 
 [assets]
-directory = "site/main"
+directory = "dist" # `npm run build` が content/ と site/main/ から作る
 binding = "ASSETS"
 # 公開ページは Worker を通さず配信する（静的ファイルは回数制限なし・無料）。
 # ファイルが無いURL（管理者ダッシュボード、FXの要約URLなど）だけが Worker に届く

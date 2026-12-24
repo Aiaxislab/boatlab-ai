@@ -1,27 +1,46 @@
 # Guess First Global（aiaxislab.win）
 
-子ども向けの科学クエストサイト（英語）と、自分用のFXアドバイザー（非公開）が入っています。
+日常のメカニズムを図で知る科学サイト（英語。大人も読め、小学校高学年〜中学生に推奨）と、自分用のFXアドバイザー（非公開）が入っています。
 
-## 子ども向けサイト
+## 公開サイト
+
+100課の教材（12単元）と、遊べるクエスト1本。しくみの説明だけを載せ、**実験の手順も「試してみよう」の呼びかけも載せません**（事故を防ぐため。教材に実験の欄を足すと、公開前の点検で止まります）。main にマージすると「サイトを公開」が動き、ページを作って公開します。
 
 | 場所 | 中身 |
 |---|---|
-| `site/main/` | 公開ページ。ここにあるファイルは誰でも見られます（FXや管理用のものは置かない） |
-| `site/main/assets/quests.js` | トップに並ぶクエスト一覧 |
-| `site/main/assets/quest-engine.js` | 予想→画面の中の動く図→説明→スタンプの共通部品 |
-| `site/main/assets/uchimizu.js` | クエスト1の中身 |
+| `content/units/*.mjs` | 教材の中身。1ファイルが1単元 |
+| `content/draw.mjs` | 図解（ポンチ絵）の部品 |
+| `content/page.mjs`・`pages.mjs` | ページの型（課、トップ、一覧、用語集、規約など） |
+| `content/PHOTOS.md` | 写真を生成AIで作るときの指示文とファイル名 |
+| `site/main/photos/` | 写真の置き場。`<課の名前>.jpg` を置くと、その課に自動で入る |
+| `site/main/og/` | SNS・検索用の画像 |
 | `site/main/assets/config.js` | 広告の設定（初期は無効） |
 
-クエストを足す：`quests/<名前>/index.html` とそのクエストのJSを作り、`quests.js` に1件、`sitemap.xml` に1行足します。
+`npm run build` で `dist/` に全ページができます。重複・リンク切れ・Cloudflare の上限も点検し、問題があれば公開を止めます。
+教材か単元に手を入れたら、題名や図を変えた課だけ `node content/og.mjs <課の名前>`、写真の指示文を変えたら `node content/photos.mjs` を実行します。
+公開する場所（`site/main/`・`content/`）にFXや管理用のものは置きません。
 
-公開ページは Worker を通さないので、無料枠の回数（1日10万回）に数えられません。
+### 費用がかからない理由
 
-### 広告を出す前にやること
+全ページが静止ファイルです。Cloudflare Workers の静的ファイルは[アクセス回数が無制限で無料、保存も無料](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)です。
+上限は1回の公開につき2万ファイル、1ファイル25MB（無料プラン）。存在しないURLだけは Worker に届き、無料枠（1日10万回）に数えられます。無料プランなら超えても請求はなく、その日の Worker が止まるだけです。
 
-1. 広告サービスの審査に通す
-2. `privacy.html` を実際の内容に直す（Cookie などの扱い）
-3. Google の Search Console でサイトを子ども向けと指定し、ヨーロッパ向けの同意表示が必要か確認する
-4. `ads.txt` を `site/main/` に置き、`config.js` に番号を入れて `enabled: true` にする
+### 検索に載せるために（最初に1回）
+
+1. [Google Search Console](https://search.google.com/search-console) で `aiaxislab.win` をドメインとして追加し、出てきた文字列を Cloudflare の DNS に TXT で登録する
+2. 「サイトマップ」に `https://aiaxislab.win/sitemap.xml` を入れる
+3. [Bing Webmaster Tools](https://www.bing.com/webmasters) は Search Console から取り込める
+
+### 広告を出すまで
+
+1. 内容を人の目で確かめる。Google は[AIで大量に作っただけのページ](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content)を検索の対象から外すことがある。間違いを直し、日本の暮らしの話や自分の言葉での解説を足すと強くなる
+2. Search Console でサイト全体を[子ども向けと指定する](https://support.google.com/webmasters/answer/3221080)（AdSense の個人向け広告が止まる）
+3. AdSense に申し込み、もらった番号を `config.js` の `client` に入れてマージする。審査用のタグと `ads.txt` は自動で付く。`enabled` はまだ `false`
+4. ヨーロッパ・英国・スイス向けの同意表示が必要か、AdSense の「プライバシーとメッセージ」で確かめる
+5. 広告は閲覧者の識別情報を扱うことがある。COPPAの[保護者向けの告知](https://www.law.cornell.edu/cfr/text/16/312.4)には運営者の名前・住所・電話番号・メールが必要とされるので、このサイトに当てはまるかを専門家に確かめる
+6. 審査に通ったら広告ユニットを作り、番号を `slots` に入れて `enabled: true` にする。プライバシーポリシーの広告の段落は自動で切り替わる。公開前に読み直す
+
+米国の児童プライバシー規則（COPPA）は改正され、[2026年4月22日が対応期限](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule)でした。個人情報を集めない今の形を保ちます。アクセス解析やコメント欄などを足すときは、先にこの規則を確かめます。
 
 ## 管理者ダッシュボード（自分だけが見るページ）
 

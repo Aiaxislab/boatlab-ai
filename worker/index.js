@@ -1,4 +1,4 @@
-// aiaxislab.win の子ども向け学習サイト（site/main/ の静的ファイル）と、非公開の管理者ダッシュボードを1つのWorkerで配信する。
+// aiaxislab.win の子ども向け学習サイト（content/ と site/main/ から作る dist/ の静的ファイル）と、非公開の管理者ダッシュボードを1つのWorkerで配信する。
 // 管理者ダッシュボードは admin.js（公開ページからはリンクしない・Cloudflare Access で守る）。
 
 import { handleAdmin } from "./admin.js";
@@ -29,7 +29,7 @@ export default {
     const fxShare = await handleFxShare(request, env, url);
     if (fxShare) return fxShare;
 
-    // 公開サイト（site/main/）のファイルは Worker を通さずに配信される。ここに来るのは、ファイルが無いURLだけ。
+    // 公開サイト（dist/）のファイルは Worker を通さずに配信される。ここに来るのは、ファイルが無いURLだけ。
     // 旧競艇サイト（boat.）のURLは、新しいトップへ送る
     if (url.hostname.startsWith("boat.")) return Response.redirect("https://aiaxislab.win/", 301);
 
