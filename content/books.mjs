@@ -23,6 +23,8 @@ export const shelves = [
     { id: "korean", asin: "", url: "https://a.co/d/04TV7i3z", t: "Roleplay Korean with Generative AI: Travel, K-Culture, Life & Work Edition", sub: "Just Paste the Prompt and Speak Korean with AI in 45 Scenes", lang: "Korean", d: "Ready-to-use roleplay prompts for 45 scenes, from Korean barbecue and an idol fan event to neighbors and the office. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Korean." },
     { id: "italian", asin: "", url: "https://a.co/d/0izbmVKA", t: "Roleplay Italian with Generative AI: Travel, Culture, Life & Work Edition", sub: "Just Paste the Prompt and Speak Italian with AI in 45 Scenes", lang: "Italian", d: "Ready-to-use roleplay prompts for 45 scenes, with partners such as a barista in Rome, a pizza maker in Naples and an Italian client. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Italian." },
   ] },
+  // 微分積分の本。発売したら books に1冊足す（id, url か asin, t, d）。この棚と、微分積分の課と一覧の「続きは本で」が自動で出る
+  { id: "calculus", title: "Math for Grown-Ups", blurb: "The full path through calculus for adults who are starting again, step by step.", color: "#5b4a86", books: [] },
 ];
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "../site/main/books");
@@ -59,6 +61,10 @@ export const page = () => `<section class="in wide"><h1>Our Books</h1>
 ${open().length > 1 ? `<nav class="shelfnav" aria-label="Book categories">${open().map((s) => `<a href="#${s.id}">${esc(s.title)}</a>`).join("")}</nav>` : ""}
 ${open().map((s) => `<section class="shelf" id="${s.id}"${s.color ? ` style="--band:${s.color}"` : ""}>${band(s)}<ul class="books">${s.books.map(card).join("")}</ul></section>`).join("")}
 <p class="muted">Amazon and Kindle are trademarks of Amazon.com, Inc. or its affiliates. We earn from sales of our own books, but we do not use affiliate links.</p></section>`;
+
+// 課の最後に出す「続きは本で」。その棚に、Amazon のページが決まった本が入るまでは何も出ない
+export const nextBook = (shelf) => { const b = shelves.find((s) => s.id === shelf).books.find((b) => b.asin || b.url); return b ? `<aside class="bookband"><p class="adtag">Advertisement for our own book</p><h2>Ready for the next step?</h2><p>These free lessons are a first look. The book goes further, in order and in more detail: <b>${esc(b.t)}</b>.</p>
+${out(b, ' class="btn"', "See the book on Amazon")}<p><a href="/books/#${shelf}">More about our books</a></p></aside>` : ""; };
 
 // トップページの本の案内。宣伝だと分かるように囲み、先に /books/ を開く
 export const homeSection = () => any() ? `<section class="in wide" id="books"><div class="bookband"><p class="adtag">Advertisement for our own books</p><h2>${esc(open()[0].title)}: ${esc(open()[0].series || "our books")}</h2><p><b>${esc(open()[0].hook || open()[0].blurb)}</b></p><p>Books by the makers of this site, for grown-ups to look at.</p>

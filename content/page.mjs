@@ -29,7 +29,7 @@ const headTitle = (t) => { const s = `${t} | ${NAME}`; return t.includes(NAME) |
 
 // 広告ゾーンは1ページに1か所。学びの内容（main）がすべて終わったあと、フッターの前にだけ置く。
 // 画面を操作するクエスト、案内・規約・問い合わせ、本のページには置かない
-const hasAdZone = (path) => path === "/" || /^\/(learn|units|lessons|words|math)\//.test(path);
+const hasAdZone = (path) => path === "/" || /^\/(learn|units|lessons|words|math|calculus)\//.test(path);
 
 export function shell({ title, desc, path, main, cfg, ld = [], og, scripts = [], noindex }) {
   const url = SITE + path, img = SITE + (og || "/og/home.png");
@@ -57,7 +57,7 @@ ${ld.map(json).join("\n")}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>${TAGLINE}</small></span></a>
-  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>${cfg.books ? `
+  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/calculus/">Calculus</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>${cfg.books ? `
   <a class="booktab" href="/books/">Our Books</a>` : ""}
 </div></header>
 <main id="main">
@@ -65,7 +65,7 @@ ${main}
 </main>
 ${hasAdZone(path) ? `<aside class="ad-zone" aria-label="Advertisements" hidden></aside>
 ` : ""}<footer><div class="in">
-  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our Books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
+  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/calculus/">Calculus</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our Books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
   <p class="note">For general reference only. The pages are made with the help of AI and may contain mistakes, so please check anything important with another source. <a href="/terms">Terms of use</a></p>
   <p>&copy; Jitsuyo Learning Institute</p>
 </div></footer>
@@ -88,6 +88,14 @@ export const guessBox = (g, { title = "What do you think?", art = "", more = "" 
   <details class="ans"><summary>Show the answer</summary><p><b>${"ABC"[g[2]]}. ${esc(g[1][g[2]])}</b></p><p>${esc(g[3])}</p>${more}</details>
 </section>`;
 
+// 課の後ろに並ぶ部品（理科と微分積分で共通）
+export const talk = (mix) => `<section class="sec talk"><h2>Watch out for this mix-up</h2>
+<div class="say">${FACE.ren}<p><b>Ren</b>${esc(mix[0])}</p></div>
+<div class="say me">${FACE.drop}<p><b>Shizuku</b>${esc(mix[1])}</p></div></section>`;
+export const japan = (t) => t ? `<aside class="japan"><h2>Japan notebook</h2><p>${esc(t)}</p></aside>` : "";
+export const checkYourself = (qa) => `<section class="sec check"><h2>Check yourself</h2>${qa.map(([q, a], i) => `<details><summary>Q${i + 1}. ${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`;
+export const keyWords = (k) => `<section class="sec"><h2>Key words</h2><dl class="words">${k.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>`;
+
 // 課の本文（公開ページと、確認用の一覧で共通）
 export function lessonBody(x, u, { photo } = {}) {
   let fig = 0;
@@ -99,12 +107,10 @@ ${figure(svg(x.fig(), "Diagram: " + plain(x.big)), x.cap)}
 <ol class="mech">${x.st.map(([h, t]) => `<li><h3>${esc(h)}</h3><p>${rich(t)}</p></li>`).join("")}</ol></section>
 ${photo ? figure(photo, "AI-generated picture. It shows the idea and is not a real measurement or event.") : ""}
 ${x.n ? `<section class="sec math"><h2>${esc(x.n[0])}</h2><p>${rich(x.n[1])}</p></section>` : ""}
-<section class="sec talk"><h2>Watch out for this mix-up</h2>
-<div class="say">${FACE.ren}<p><b>Ren</b>${esc(x.mix[0])}</p></div>
-<div class="say me">${FACE.drop}<p><b>Shizuku</b>${esc(x.mix[1])}</p></div></section>
-${x.jp ? `<aside class="japan"><h2>Japan notebook</h2><p>${esc(x.jp)}</p></aside>` : ""}
-<section class="sec check"><h2>Check yourself</h2>${x.q.map(([q, a], i) => `<details><summary>Q${i + 1}. ${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
-<section class="sec"><h2>Key words</h2><dl class="words">${x.k.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>`;
+${talk(x.mix)}
+${japan(x.jp)}
+${checkYourself(x.q)}
+${keyWords(x.k)}`;
 }
 
 export const lcard = (x) => `<a class="lcard" href="/learn/${x.s}/" data-id="${x.s}"><img src="/thumbs/${x.s}.svg" alt="" width="480" height="280" loading="lazy" decoding="async"><span>${x.no} &middot; Ages ${x.l.replace("-", "&ndash;")}</span><h3>${esc(x.t)}</h3></a>`;
