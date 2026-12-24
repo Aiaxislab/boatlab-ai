@@ -1,5 +1,6 @@
 // 課のほかのページの中身
 import { NAME, esc, icon, svg, lcard, SITE } from "./page.mjs";
+import * as math from "./math/pages.mjs";
 
 export function home(units, all) {
   const pick = ["why-metal-feels-cold", "what-causes-lightning", "how-a-kotatsu-keeps-you-warm", "how-maglev-trains-float", "why-the-sky-is-blue", "why-satellites-dont-fall", "how-your-heart-pumps", "how-soap-works"].map((s) => all.find((x) => x.s === s)).filter(Boolean);
@@ -16,6 +17,7 @@ export function home(units, all) {
 </section>
 <section class="in wide"><h2>Good ones to start with</h2><div class="lcards">${pick.slice(0, 8).map(lcard).join("")}</div></section>
 <section class="in wide" id="units"><h2>${units.length} units</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
+${math.homeSection()}
 <section class="in wide" id="quests"><h2>Play a quest</h2><a class="quest-banner" href="/quests/why-uchimizu/"><b>Why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>
 <div class="in wide"><div class="ad-slot" data-ad="home" hidden></div></div>`;
 }
@@ -71,6 +73,7 @@ export const simple = (units, all, cfg) => ({
 <h2>What this site is</h2><p>The lessons explain how things work, with words and diagrams only. They are general reference and may contain mistakes, so please check important facts in a textbook or another source.</p>
 <h2>Where it fits at school</h2><p>Countries teach these topics in different years and under different names, so match a unit by its topic, not by a school year. The ages on each lesson are only a suggestion.</p>
 <div class="scroll"><table><thead><tr><th>Unit</th><th>Subject and topics</th></tr></thead><tbody>${units.map((u) => `<tr><td><a href="/units/${u.id}/">${esc(u.title)}</a></td><td>${esc(u.topics)}</td></tr>`).join("")}</tbody></table></div>
+${math.parentsSection()}
 <h2>Privacy</h2><p>No accounts and no names. Stamps are saved only in your own browser. See the <a href="/privacy">privacy policy</a>.</p>`],
   privacy: ["Privacy policy", `What ${NAME} does and does not collect.`, `<h1>Privacy policy</h1>
 <p>This site is run by Jitsuyo Learning Institute (実用学習研究所). Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>

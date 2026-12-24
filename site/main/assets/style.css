@@ -119,7 +119,16 @@ figcaption{font-size:14px;line-height:1.55;color:var(--muted);padding-top:10px}f
 .toc{list-style:none;padding:0;margin:0;columns:2 320px;column-gap:32px}.toc li{display:flex;gap:10px;break-inside:avoid;padding:7px 0;border-bottom:1px solid var(--line);line-height:1.4}.toc span{flex:none;width:42px;color:var(--muted);font-size:14px;padding-top:2px}.toc .got a::after{content:" \2713";color:var(--shu);font-weight:800}
 .can li{margin:4px 0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+/* 算数 */
+.mfig{padding:8px 12px}.mfig svg{max-width:560px;margin:0 auto}.mfig figcaption{text-align:center;font-weight:700;color:var(--ink);padding:4px 0 6px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:12px 0}.ways>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.ways>div:last-child{background:var(--soft);border-color:transparent}.ways h3{margin:0 0 4px;font-size:17px}.ways p,.ways ul{margin:0}.ways ul{padding-left:1.2em}
+.age{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;color:var(--indigo);white-space:nowrap;vertical-align:2px}
+.example{border-top:3px solid var(--indigo);padding-top:4px;margin:26px 0}.example h3{margin:8px 0 2px;font-size:19px}
+.solve{padding-left:1.5em;margin:8px 0}.solve li{margin:4px 0}.solve li::marker{font-weight:700;color:var(--shu)}
+.lesson p.a{font-weight:700;color:#b03420;margin:8px 0}.tip{background:var(--soft);border-radius:8px;padding:8px 14px;font-size:15px}
+.prob{padding-left:1.7em}.prob>li{border-bottom:1px solid var(--line);padding:10px 0 6px}.prob>li::marker{font-weight:700}.prob>li>p{margin:0}.prob summary{cursor:pointer;font-weight:700;color:var(--water);padding:8px 0}
+.mathcards{margin-top:28px}.clues{min-width:560px}
 :focus-visible{outline:3px solid var(--water);outline-offset:2px}
 @media(max-width:760px){.hero .two{grid-template-columns:minmax(0,1fr)}.top nav a{margin:0 14px 0 0;display:inline-block;padding:6px 0}.words div{grid-template-columns:minmax(0,1fr)}.point{font-size:18px}figure{padding:6px;margin-left:-8px;margin-right:-8px}figcaption{padding:8px 6px 4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.top,footer nav,.pn,.stampbox,.sheet,.ad-slot,.crumb,.skip{display:none!important}body{background:#fff;font-size:12pt}figure,.mech li,.guessbox{break-inside:avoid}}
+@media print{.top,footer nav,.pn,.stampbox,.sheet,.ad-slot,.crumb,.skip{display:none!important}body{background:#fff;font-size:12pt}figure,.mech li,.guessbox,.prob>li{break-inside:avoid}}
