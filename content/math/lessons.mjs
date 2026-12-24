@@ -206,7 +206,7 @@ export default [
     g: ["Liam can build a model alone in 10 days. Mateo can also do it alone in 10 days. How long will it take together?", ["5 days", "10 days", "20 days"], 0, "Two people make the job shorter, not longer. At the same speed, together they need half the time."],
     usual: "Use fractions: 1/5 + 1/20 = 5/20 = 1/4 of the job per day. Adding fractions with different denominators takes many steps.",
     juku: "Pick a job size that both times divide into (the LCM). Then each person does a whole number of \"units\" a day, and everything is whole-number math.",
-    payoff: "Kids can solve these years before they master fractions, and the idea grows into unit rates.",
+    payoff: "Kids can solve these before they master fractions, and the idea grows into unit rates.",
     rule: "Make the whole job a number that both times divide into (the LCM). Then find how much each does in one day.",
     picture: "Liam can build the model alone in 10 days. Mateo can do it alone in 10 days. How many days will it take if they work together?",
     fig: {type: "table", head: ["Worker", "Days alone", "Units per day"], rows: [["Liam", "10", "1"], ["Mateo", "10", "1"], ["Together", "?", "2"]], caption: "Job = 10 units"},
