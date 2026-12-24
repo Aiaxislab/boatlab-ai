@@ -26,13 +26,13 @@ export function home(units, all) {
 <section class="in wide" id="science"><h2>Everyday questions, explained</h2>${cards("why-the-sky-is-blue", "what-causes-lightning", "why-you-stay-in-a-roller-coaster-loop", "why-you-lurch-when-a-bus-stops", "why-leaves-change-color", "why-salt-melts-ice", "how-hurricanes-get-power", "do-heavy-things-fall-faster")}
 <p><a class="btn" href="/lessons/">See all ${all.length} science lessons</a></p></section>
 ${math.homeSection()}
+${books.homeSection()}
 <section class="in wide"><h2>How a lesson works</h2>
   <ol class="how"><li><b>Guess</b>Pick an answer before you know it. A wrong guess is a fine start.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Explain</b>Hide the key words with the red sheet, a trick from Japanese study guides, and say it yourself.</li></ol>
 </section>
 <section class="in wide" id="units"><h2>Science by topic</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
 <section class="in wide" id="quests"><h2>A little science from Japan</h2><p>How do you stay warm at a table, or cool down a whole street? Some answers from daily life in Japan.</p>${cards("how-a-kotatsu-keeps-you-warm", "why-pagodas-survive-earthquakes", "how-maglev-trains-float", "how-a-furoshiki-carries-a-bottle")}
-<a class="quest-banner" href="/quests/why-uchimizu/"><b>Play a quest: why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>
-${books.homeSection()}`;
+<a class="quest-banner" href="/quests/why-uchimizu/"><b>Play a quest: why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>`;
 }
 
 export const lessonsIndex = (units, all) => `<section class="in wide">

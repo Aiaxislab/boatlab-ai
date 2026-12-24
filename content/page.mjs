@@ -57,7 +57,7 @@ ${ld.map(json).join("\n")}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>${TAGLINE}</small></span></a>
-  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>
+  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Books</a>` : ""}</nav>
 </div></header>
 <main id="main">
 ${main}
