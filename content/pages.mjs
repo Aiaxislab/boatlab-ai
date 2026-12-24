@@ -65,7 +65,7 @@ export const simple = (units, all, cfg) => ({
 <p>Guess First Global is a free collection of picture lessons about how everyday things work. It is for anyone who is curious, adults included, and we suggest it for students in about grades 4 to 8. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
 <h2>Who makes it</h2><p>It is run by <b>Jitsuyo Learning Institute</b> (実用学習研究所), a small independent project in Japan.</p>
 <h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale. No outside expert has checked the lessons, so treat them as general reference: they may contain mistakes.</p>
-<h2>Found a mistake?</h2><p>We want to fix it. Please <a href="/contact">write to us</a> with the lesson number.</p>`],
+<h2>Found a mistake?</h2><p>We want to fix it. Please <a href="/contact">write to us</a> with the lesson number. As a rule we are not able to reply, but reports help us correct the lessons.</p>`],
   parents: ["For parents and teachers", "How to use Guess First Global at home or in class, what kind of information it is, and the standards each unit relates to.", `<h1>For parents and teachers</h1>
 <p>Guess First Global is built around one habit: <b>make a prediction before you look up the answer.</b> A wrong guess is a good start, because it gives the explanation something to correct.</p>
 <h2>How to use one lesson</h2><ol><li>Read the question together and let your child choose A, B or C. Ask why.</li><li>Cover the text and let them explain the diagram.</li><li>Read the steps, then switch on the red sheet to hide key words and say them aloud.</li><li>Finish with the three questions.</li></ol>
@@ -79,20 +79,22 @@ ${math.parentsSection()}
 <p>This site is run by Jitsuyo Learning Institute (実用学習研究所). Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>
 <h2>Saved in your browser</h2><p>Which lessons and quests you finished is stored in your own browser (local storage). It is not sent to us. Clearing your browser data removes it.</p>
 <h2>Server logs</h2><p>Our hosting provider, Cloudflare, processes technical data such as IP address, browser type and access time to deliver and protect the site.</p>
-<h2>Email</h2><p>If a grown-up emails us, we use the address only to reply.</p>
+<h2>Email</h2><p>If a grown-up emails us, the message arrives in a Gmail inbox, a service of Google. We use it only to read what you wrote, to correct mistakes and, where needed, to respond. We do not add you to any mailing list. If we notice that a message came from a child, we delete it.</p><p>Parents and guardians can ask us to show or delete personal information about their child. See "Questions from parents" below.</p>
 <h2>Ads and analytics</h2>${cfg.adsOn ? `<p>This site shows ads from Google AdSense, which help keep it free. We ask Google to treat every page as directed to children. Google states that it then turns off personalized advertising and remarketing for these requests.</p><p>To show and measure ads, Google may still use cookies or similar identifiers, for example to limit how often an ad appears and to prevent fraud. Google explains this at <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>. A grown-up can block or delete cookies in the browser settings.</p><p>We use no analytics tools of our own.</p>` : `<p>This site currently shows no ads and uses no analytics or tracking tools of its own. If that changes, we will update this page first. Any ads would be requested as child-directed, without interest-based targeting.</p>`}
-<h2>Questions from parents</h2><p>Write to <a href="mailto:contact@aiaxislab.win">contact@aiaxislab.win</a>.</p>
+<h2>Questions from parents</h2><p>Write to <a href="mailto:ohmizuao.artemis@gmail.com">ohmizuao.artemis@gmail.com</a> with "Privacy" in the subject line. We respond to requests about a child's personal information, although we are not able to reply to other messages as a rule.</p>
 <p class="muted">Updated: December 2026</p>`],
   terms: ["Terms of use", "Terms of use for Guess First Global.", `<h1>Terms of use</h1>
 <p>By using this site you agree to these terms.</p>
-<h2>For reading and learning</h2><p>The lessons explain ideas. They are general reference. They are not instructions for doing, repairing or building anything, and they are not professional, safety or medical advice.</p>
+<h2>For reading and learning</h2><p>The lessons explain ideas. They are general reference. They are not instructions for doing, repairing or building anything, and they are not professional, safety or medical advice. How you use the information is your own choice and responsibility. For children, that choice belongs to a parent or guardian.</p>
 <h2>No guarantees</h2><p>The content is made with the help of AI. We try to be accurate, but it may contain mistakes and we cannot guarantee it. Please check anything important with another source. Diagrams and interactive models are simplified models, not real measurements. To the extent the law allows, we are not liable for loss or damage from using the site.</p>
 <h2>Content</h2><p>You may use and print the lessons at home and in your own classroom. Please do not republish or sell them without permission.</p>
 <h2>Changes</h2><p>We may change the site or these terms at any time.</p>
 <p class="muted">Updated: December 2026</p>`],
   contact: ["Contact", "How to contact Guess First Global.", `<h1>Contact</h1>
-<p>Grown-ups can write to us at <a href="mailto:contact@aiaxislab.win">contact@aiaxislab.win</a>. We may not be able to reply to every message.</p>
-<p>If you are reporting a mistake, please include the lesson number, such as ${all[0].no}.</p>
-<p class="muted">Children: please ask a grown-up to write for you, and do not send your name, photo or address.</p>`],
+<p>Thank you for visiting. Grown-ups can write to us at <a href="mailto:ohmizuao.artemis@gmail.com">ohmizuao.artemis@gmail.com</a>.</p>
+<p><b>We are a very small team, so as a rule we are not able to reply to messages.</b> We are sorry about that. Your comments and corrections are still welcome, and we are grateful to everyone who takes the time to write.</p>
+<h2>Privacy and legal requests</h2><p>These are the exception. If you are a parent or guardian asking about your child's personal information, or you have a legal or copyright notice, please put "Privacy" or "Legal" in the subject line. We will respond to these.</p>
+<h2>Reporting a mistake</h2><p>Please include the lesson number, such as ${all[0].no}.</p>
+<p class="muted">Children: please do not email us. Ask a grown-up to write for you instead.</p>`],
   404: ["Page not found", "Page not found.", `<h1>Page not found</h1><p>Guess where it went? Try the <a href="/">home page</a> or <a href="/lessons/">all lessons</a>.</p>`],
 });

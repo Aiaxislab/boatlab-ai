@@ -38,7 +38,8 @@
 2. Search Console でサイト全体を[子ども向けと指定する](https://support.google.com/webmasters/answer/3221080)（AdSense の個人向け広告が止まる）
 3. AdSense に申し込み、もらった番号を `config.js` の `client` に入れてマージする。審査用のタグと `ads.txt` は自動で付く。`enabled` はまだ `false`
 4. ヨーロッパ・英国・スイス向けの同意表示が必要か、AdSense の「プライバシーとメッセージ」で確かめる
-5. 審査に通ったら広告ユニットを作り、番号を `slots` に入れて `enabled: true` にする。プライバシーポリシーの広告の段落は自動で切り替わる。公開前に読み直す
+5. 広告は閲覧者の識別情報を扱うことがある。COPPAの[保護者向けの告知](https://www.law.cornell.edu/cfr/text/16/312.4)には運営者の名前・住所・電話番号・メールが必要とされるので、このサイトに当てはまるかを専門家に確かめる
+6. 審査に通ったら広告ユニットを作り、番号を `slots` に入れて `enabled: true` にする。プライバシーポリシーの広告の段落は自動で切り替わる。公開前に読み直す
 
 米国の児童プライバシー規則（COPPA）は改正され、[2026年4月22日が対応期限](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule)でした。個人情報を集めない今の形を保ちます。アクセス解析やコメント欄などを足すときは、先にこの規則を確かめます。
 

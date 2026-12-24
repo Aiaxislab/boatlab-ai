@@ -3,7 +3,7 @@ import { C, T, TL, TR, R, O, E, P, L, G, A, AQ, tag, panels, flow, sun, cloud, d
 export default {
   id: "air-and-water", title: "Air, Water & Pressure", icon: "drop", color: C.blue, blurb: "You live at the bottom of an ocean of air. See what pushing fluids can do.",
   ngss: "5-PS1-1, MS-PS1-4, MS-PS2-2", lessons: [
-{ s: "what-is-air-pressure", t: "Why doesn't the air crush you?", l: "4-5", d: "The air above you weighs as much as a small car on every tabletop. Learn why you never notice.",
+{ s: "what-is-air-pressure", t: "Why doesn't the air crush you?", l: "4-5", d: "Tons of air press on every square meter around you. Learn why you never notice.",
   g: ["About how heavy is the air pressing on a square meter of ground?", ["10 kilograms", "1,000 kilograms", "10,000 kilograms"], 2, "Around 10 tons. A tall stack of air sits above every square meter."],
   big: "Air pushes on everything from all sides. You don't notice because your body pushes back equally.",
   fig: () => bg(C.sky) + ground(240, C.leaf) + dots(20, 15, 440, 60, 14, 2, 3.5, C.blue, .9) + dots(20, 75, 440, 60, 20, 3, 3.5, C.blue, .9) + dots(10, 135, 165, 100, 11, 7, 3.5, C.blue, .8) + dots(305, 135, 165, 100, 11, 7, 3.5, C.blue, .8) + R(178, 100, 124, 138, C.white, null, 60) + person(240, 226, 1.9, C.org) + [[130, 110, 175, 130], [120, 170, 172, 175], [350, 110, 305, 130], [360, 170, 308, 175]].map((p) => A(...p, C.blue, 5)).join("") + A(240, 60, 240, 95, C.blue, 5) + [[215, 195, 185, 195], [265, 195, 295, 195]].map((p) => A(...p, C.red, 5)).join("") + T(75, 215, "blue: air pushes in", { s: 14, halo: true }) + T(400, 215, "red: body|pushes out", { s: 14, halo: true }) + T(75, 60, "thin air", { s: 14, halo: true }),
@@ -24,7 +24,7 @@ export default {
   q: [["What pushes the drink up?", "The air pressure on the surface of the drink."], ["Why is it hard to drink with a hole in the straw?", "Air gets in, so the pressure inside cannot drop."], ["Would a straw work in the vacuum of space?", "No. There is no air pressure to push the drink."]],
   k: [["pressure", "force spread over an area"], ["suction", "being pushed toward a place with lower pressure"]] },
 
-{ s: "why-steel-ships-float", t: "Why does a steel ship float but a steel bolt sink?", l: "4-5", d: "Ships are mostly air. Learn Archimedes' principle by making a clay boat that carries coins.",
+{ s: "why-steel-ships-float", t: "Why does a steel ship float but a steel bolt sink?", l: "4-5", d: "Ships are mostly air. Meet Archimedes' principle, the rule behind every ship.",
   g: ["A lump of clay sinks. You shape the same clay into a bowl. Now it...", ["Sinks more slowly", "Can float", "Dissolves"], 1, "The bowl pushes aside much more water, and that water pushes back."],
   big: "Water pushes up with a force equal to the weight of the water you push aside.",
   fig: () => panels([["Solid lump", () => R(1, 90, 233, 189, C.ice, null, 11) + wave(4, 230, 90, 3, 40) + R(96, 175, 44, 44, C.gry, C.ink, 3) + A(118, 222, 118, 262, C.red, 7) + A(118, 172, 118, 145, C.blue, 5) + TL(150, 160, "small push", { s: 14 }) + TL(132, 250, "heavy", { s: 14 }) + T(118, 60, "little water moved", { s: 14 })], ["Ship shape", () => R(1, 90, 233, 189, C.ice, null, 11) + wave(4, 230, 90, 3, 40) + P("M30 65H206L180 145H56z", C.white, C.gry, 7) + T(118, 105, "mostly air", { s: 14 }) + A(90, 152, 90, 205, C.red, 6) + A(146, 205, 146, 152, C.blue, 6) + T(82, 226, "weight", { s: 14 }) + T(160, 226, "buoyancy", { s: 14 }) + T(118, 56, "lots of water moved", { s: 14 }), C.white]]),
@@ -42,7 +42,7 @@ export default {
   cap: "The white boxes are ballast tanks. Real ones wrap around the hull.",
   st: [["Fixed size", "The hull stays the same size, so the *buoyancy* underwater stays nearly the same."], ["Add water", "Open the *ballast tanks* and seawater flows in. The submarine now weighs more than the water it pushes aside."], ["Hover", "When weight equals buoyancy, it neither rises nor sinks. This is *neutral buoyancy*."], ["Come up", "Compressed air stored in bottles blows the water out again. Lighter now, the submarine rises."]],
   mix: ["Fish swim up and down only with their fins.", "Many bony fish also have a swim bladder. It works like a ballast tank filled with gas."],
-  q: [["What fills the tanks during a dive?", "Seawater."], ["What is neutral buoyancy?", "Weight and buoyancy are equal, so the object hovers."], ["Why does squeezing the bottle sink the packet?", "The air bubble shrinks, so the packet pushes aside less water."]],
+  q: [["What fills the tanks during a dive?", "Seawater."], ["What is neutral buoyancy?", "Weight and buoyancy are equal, so the object hovers."], ["How does a submarine come back up?", "Compressed air blows the water out of its tanks, so it gets lighter."]],
   k: [["ballast tank", "a tank that is filled with water or air to change weight"], ["neutral buoyancy", "neither sinking nor floating up"]] },
 
 { s: "how-airplanes-stay-up", t: "What really holds an airplane up?", l: "6-8", d: "Wings push air down, so air pushes wings up. Clear up the famous 'longer path' mistake with one diagram.",
@@ -67,7 +67,7 @@ export default {
   q: [["What does Pascal's principle say?", "Pressure added to a trapped fluid spreads equally everywhere."], ["Why are air bubbles bad in brake lines?", "Air squashes, so the push is lost in the bubble."], ["Name three hydraulic machines.", "For example an excavator, car brakes and a garage lift."]],
   k: [["hydraulics", "using trapped liquid to move and multiply force"], ["piston", "a disc that slides inside a tube"]], ph: "Yellow excavator arm close-up showing shiny hydraulic cylinders and hoses, construction site, realistic photo" },
 
-{ s: "why-dams-are-thick-at-the-bottom", t: "Why are dams thicker at the bottom?", l: "4-5", d: "Water pushes harder the deeper you go. Three holes in a bottle prove it.",
+{ s: "why-dams-are-thick-at-the-bottom", t: "Why are dams thicker at the bottom?", l: "4-5", d: "Water pushes harder the deeper you go. See why a dam is shaped like a wedge.",
   g: ["Which pushes harder on a dam?", ["A wide lake 10 m deep", "A narrow lake 20 m deep", "The one with more water"], 1, "At the base of the dam, only depth matters for pressure, not how much water lies behind it."],
   big: "Water pressure depends on depth, because deeper water carries the weight of all the water above it.",
   fig: () => R(20, 50, 240, 190, C.ice) + wave(20, 262, 50, 3, 50) + P("M262 35H295L370 240H262z", C.gry, C.ink, 3) + [[70, 22], [115, 48], [160, 74], [205, 100]].map(([y, l]) => A(260 - l, y + 8, 260, y + 8, C.blue, 5)).join("") + ground(240, C.soil) + T(95, 82, "shallow: weak push", { s: 14 }) + T(85, 210, "deep: strong push", { s: 14, b: 1 }) + T(300, 180, "thick|base", { s: 14 }) + A(395, 45, 395, 232, C.red, 3) + T(432, 140, "depth", { s: 14 }),
@@ -78,8 +78,8 @@ export default {
   q: [["Why does pressure increase with depth?", "More water above means more weight."], ["At 10 m deep, about how many times normal air pressure do you feel?", "About two: one from the air and one from the water."], ["Why do ears hurt at the bottom of a deep pool?", "Water pressure pushes on the eardrum."]],
   k: [["water pressure", "the push of water, which grows with depth"], ["arch dam", "a dam curved toward the lake"]], ph: "Tall curved concrete dam in a green mountain valley in Japan seen from downstream, realistic photo" },
 
-{ s: "why-water-striders-walk-on-water", t: "How can an insect stand on water?", l: "4-5", d: "Water has a stretchy surface. Learn about surface tension and make pepper run away with one drop of soap.",
-  g: ["How many drops of water fit on top of a coin before it spills?", ["About 5", "About 10", "20 or more"], 2, "Water piles up in a dome. On a US penny people often get 20 to 40 drops."],
+{ s: "why-water-striders-walk-on-water", t: "How can an insect stand on water?", l: "4-5", d: "Water has a stretchy surface. Learn about surface tension, and why soap weakens it.",
+  g: ["How many drops of water fit on top of a coin before it spills?", ["About 5", "About 10", "20 or more"], 2, "Water piles up in a dome. Surface tension holds the dome together, higher than the rim."],
   big: "Water molecules pull on each other, and that makes the surface act like a stretched skin.",
   fig: () => R(0, 110, 480, 170, C.ice) + P("M0 110H90Q115 110 125 124Q135 110 160 110H320Q345 110 355 124Q365 110 390 110H480", "none", C.blue, 4) + E(240, 70, 55, 13, C.soil, C.ink) + O(300, 66, 9, C.soil, C.ink) + P("M215 78Q150 60 125 122M265 78Q330 60 355 122M225 80Q195 70 185 108M255 80Q285 70 295 108", "none", C.ink, 3) + tag(125, 122, 60, 60, "dent, no hole") + [[80, 190], [240, 135]].map(([x, y], i) => O(x, y, 13, C.blue, C.ink) + (i ? [[-34, 0], [34, 0], [-24, 26], [24, 26], [0, 34]] : [[-34, 0], [34, 0], [0, -34], [0, 34], [-24, 24], [24, 24], [24, -24], [-24, -24]]).map(([a, b]) => A(x + a * .5, y + b * .5, x + a * 1.1, y + b * 1.1, C.red, 2.5)).join("")).join("") + T(80, 258, "inside: pulled all ways", { s: 14 }) + T(270, 200, "surface: pulled in and sideways", { s: 14 }) + T(395, 250, "sizes not to scale", { s: 14, c: C.mut }),
   cap: "Surface molecules have no water above them, so they hold tightly to their neighbors.",
