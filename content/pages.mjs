@@ -1,6 +1,7 @@
 // 課のほかのページの中身
 import { NAME, esc, icon, svg, lcard, SITE } from "./page.mjs";
 import * as math from "./math/pages.mjs";
+import * as books from "./books.mjs";
 
 export function home(units, all) {
   const pick = ["why-metal-feels-cold", "what-causes-lightning", "how-a-kotatsu-keeps-you-warm", "how-maglev-trains-float", "why-the-sky-is-blue", "why-satellites-dont-fall", "how-your-heart-pumps", "how-soap-works"].map((s) => all.find((x) => x.s === s)).filter(Boolean);
@@ -19,6 +20,7 @@ export function home(units, all) {
 <section class="in wide" id="units"><h2>${units.length} units</h2><div class="units">${units.map((u) => `<a href="/units/${u.id}/" style="--u:${u.color}">${icon(u.icon)}<div><h3>${u.no}. ${esc(u.title)}</h3><p>${esc(u.blurb)}</p><small>${u.lessons.length} lessons</small></div></a>`).join("")}</div></section>
 ${math.homeSection()}
 <section class="in wide" id="quests"><h2>Play a quest</h2><a class="quest-banner" href="/quests/why-uchimizu/"><b>Why does splashing water cool a street?</b><span>A 5-minute interactive story about uchimizu, a summer custom in Japan.</span></a></section>
+${books.homeSection()}
 <div class="in wide"><div class="ad-slot" data-ad="home" hidden></div></div>`;
 }
 
@@ -27,6 +29,7 @@ export const lessonsIndex = (units, all) => `<section class="in wide">
 <p class="lead">Every lesson starts with a question about how something works. Read them in order like a book, or jump to whatever makes you curious.</p>
 <div class="filter" hidden><label for="q">Find a lesson</label><input id="q" type="search" placeholder="magnet, rainbow, heart..." autocomplete="off"><label for="g">Ages</label><select id="g"><option value="">All</option><option value="9-11">9&ndash;11</option><option value="11-14">11&ndash;14</option></select><p id="count" role="status"></p></div>
 ${units.map((u) => `<section class="ublock" style="--u:${u.color}"><h2>${icon(u.icon)}<a href="/units/${u.id}/">${u.no}. ${esc(u.title)}</a></h2><ol class="toc">${u.lessons.map((x) => `<li data-id="${x.s}" data-g="${x.l}" data-w="${esc((x.t + " " + x.k.map((k) => k[0]).join(" ") + " " + u.title).toLowerCase())}"><span>${x.no}</span><a href="/learn/${x.s}/">${esc(x.t)}</a></li>`).join("")}</ol></section>`).join("")}
+<div class="ad-slot" data-ad="lessonEnd" hidden></div>
 </section>`;
 
 export const unitPage = (u, units) => { const i = units.indexOf(u), p = units[i - 1], n = units[i + 1]; return `<section class="in wide" style="--u:${u.color}">
@@ -34,15 +37,15 @@ export const unitPage = (u, units) => { const i = units.indexOf(u), p = units[i 
 <h1 class="uh">${icon(u.icon)}Unit ${u.no}: ${esc(u.title)}</h1><p class="lead">${esc(u.blurb)}</p>
 <div class="lcards">${u.lessons.map(lcard).join("")}</div>
 <h2>What you will be able to explain</h2><ul class="can">${u.lessons.map((x) => `<li>${esc(x.big)}</li>`).join("")}</ul>
-<div class="ad-slot" data-ad="lessonEnd" hidden></div>
 <nav class="pn" aria-label="Previous and next unit">${p ? `<a href="/units/${p.id}/"><small>Previous unit</small>${esc(p.title)}</a>` : "<span></span>"}${n ? `<a href="/units/${n.id}/"><small>Next unit</small>${esc(n.title)}</a>` : "<span></span>"}</nav>
+<div class="ad-slot" data-ad="lessonEnd" hidden></div>
 </section>`; };
 
 export function wordsPage(all) {
   const m = new Map();
   for (const x of all) for (const [w, d] of x.k) { const k = w.toLowerCase(); if (!m.has(k)) m.set(k, { w, d, x: [] }); m.get(k).x.push(x); }
   const list = [...m.values()].sort((a, b) => a.w.localeCompare(b.w, "en", { sensitivity: "base" }));
-  return { n: list.length, html: `<section class="in"><h1>Key words</h1><p class="lead">${list.length} science words in plain English. Each one links to the lesson that explains it.</p><dl class="words big">${list.map((e) => `<div><dt>${esc(e.w)}</dt><dd>${esc(e.d)}. ${e.x.map((x) => `<a href="/learn/${x.s}/">${esc(x.t)}</a>`).join(" &middot; ")}</dd></div>`).join("")}</dl></section>` };
+  return { n: list.length, html: `<section class="in"><h1>Key words</h1><p class="lead">${list.length} science words in plain English. Each one links to the lesson that explains it.</p><dl class="words big">${list.map((e) => `<div><dt>${esc(e.w)}</dt><dd>${esc(e.d)}. ${e.x.map((x) => `<a href="/learn/${x.s}/">${esc(x.t)}</a>`).join(" &middot; ")}</dd></div>`).join("")}</dl><div class="ad-slot" data-ad="lessonEnd" hidden></div></section>` };
 }
 
 export const quest = `<section class="in quest">
@@ -80,7 +83,10 @@ ${math.parentsSection()}
 <h2>Saved in your browser</h2><p>Which lessons and quests you finished is stored in your own browser (local storage). It is not sent to us. Clearing your browser data removes it.</p>
 <h2>Server logs</h2><p>Our hosting provider, Cloudflare, processes technical data such as IP address, browser type and access time to deliver and protect the site.</p>
 <h2>Email</h2><p>If a grown-up emails us, the message arrives in a Gmail inbox, a service of Google. We use it only to read what you wrote, to correct mistakes and, where needed, to respond. We do not add you to any mailing list. If we notice that a message came from a child, we delete it.</p><p>Parents and guardians can ask us to show or delete personal information about their child. See "Questions from parents" below.</p>
-<h2>Ads and analytics</h2>${cfg.adsOn ? `<p>This site shows ads from Google AdSense, which help keep it free. We ask Google to treat every page as directed to children. Google states that it then turns off personalized advertising and remarketing for these requests.</p><p>To show and measure ads, Google may still use cookies or similar identifiers, for example to limit how often an ad appears and to prevent fraud. Google explains this at <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>. A grown-up can block or delete cookies in the browser settings.</p><p>We use no analytics tools of our own.</p>` : `<p>This site currently shows no ads and uses no analytics or tracking tools of its own. If that changes, we will update this page first. Any ads would be requested as child-directed, without interest-based targeting.</p>`}
+<h2>Counting visits</h2><p>We want to know how many visits the site gets and which topics people like, so that we can decide what to write next. For this we use Cloudflare Web Analytics. It gives us totals only, such as visits per page, country, type of device and browser, and the site a visit came from.</p>
+<ul><li>We look at readers as a whole, never at one person. We do not try to find out who you are.</li><li>We do not build profiles of your interests or follow you on other sites.</li><li>We do not ask for your age or guess it.</li><li>Cloudflare states that it does not use cookies or browser storage for these counts and does not track people over time by IP address. Read <a href="https://blog.cloudflare.com/privacy-first-web-analytics">how Cloudflare describes it</a>.</li></ul>
+<h2>Ads</h2>${cfg.adsOn ? `<p>This site shows ads from Google AdSense, which help keep it free. We ask Google to treat every page as directed to children. Google states that it then turns off personalized advertising and remarketing for these requests.</p><p>To show and measure ads, Google may still use cookies or similar identifiers, for example to limit how often an ad appears and to prevent fraud. Google explains this at <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>. A grown-up can block or delete cookies in the browser settings.</p>` : `<p>This site currently shows no ads from other companies. If that changes, we will update this page first. Any ads would be requested as child-directed, without interest-based targeting.</p>`}
+${cfg.books ? `<p>The page <a href="/books/">Our books</a> advertises books by the makers of this site. Its links open Amazon.com, which has its own privacy policy. We do not receive information about who clicks or buys.</p>` : ""}
 <h2>Questions from parents</h2><p>Write to <a href="mailto:ohmizuao.artemis@gmail.com">ohmizuao.artemis@gmail.com</a> with "Privacy" in the subject line. We respond to requests about a child's personal information, although we are not able to reply to other messages as a rule.</p>
 <p class="muted">Updated: December 2026</p>`],
   terms: ["Terms of use", `Terms of use for ${NAME}.`, `<h1>Terms of use</h1>

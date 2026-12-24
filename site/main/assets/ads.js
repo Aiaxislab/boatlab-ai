@@ -10,7 +10,7 @@
     box.hidden = false;
     var label = document.createElement("p");
     label.className = "ad-label";
-    label.textContent = "Advertisement";
+    label.textContent = "Advertisements"; // AdSense が認める見出しは Advertisements か Sponsored Links だけ
     var ins = document.createElement("ins");
     ins.className = "adsbygoogle";
     ins.style.display = "block";

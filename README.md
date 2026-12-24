@@ -32,6 +32,16 @@
 2. 「サイトマップ」に `https://aiaxislab.win/sitemap.xml` を入れる
 3. [Bing Webmaster Tools](https://www.bing.com/webmasters) は Search Console から取り込める
 
+### 本を紹介するページ
+
+`content/books.mjs` の `books` に本を足すと、`/books/`・フッター・トップの案内が自動で出ます。表紙は自分で用意した画像を `site/main/books/<ASIN>.jpg` に置きます。
+[Amazonアソシエイトは子ども向けサイトを認めていない](https://affiliate-program.amazon.com/help/operating/policies)ので、紹介料の付くリンクは使いません。
+
+### 人数を数える
+
+Cloudflare Web Analytics を使います。管理画面で有効にすると、計測タグが自動で付きます。分かるのは訪問数・ページ・国・端末・紹介元の合計だけで、年齢は分かりません。
+Google Analytics の年齢は[Google シグナルが必要で、18歳以上の区分だけ](https://support.google.com/analytics/answer/12948931)です。別の解析に替えるときは、先にプライバシーポリシーの「Counting visits」を直します。
+
 ### 広告を出すまで
 
 1. 内容を人の目で確かめる。Google は[AIで大量に作っただけのページ](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content)を検索の対象から外すことがある。間違いを直し、日本の暮らしの話や自分の言葉での解説を足すと強くなる
