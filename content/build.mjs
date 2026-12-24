@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, ex
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, dirname } from "node:path";
-import { NAME, SITE, shell, crumbs, lessonPage, esc, plain } from "./page.mjs";
+import { NAME, SITE, ORG, shell, crumbs, lessonPage, esc, plain } from "./page.mjs";
 import * as pages from "./pages.mjs";
 import * as math from "./math/pages.mjs";
 import * as books from "./books.mjs";
@@ -80,18 +80,18 @@ for (const x of all) writeFileSync(join(out, "thumbs", x.s + ".svg"), `<svg xmln
 
 for (const x of math.lessons) writeFileSync(join(out, "thumbs", `math-${x.s}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${math.card(x.fig)}</svg>`);
 
-const org = { "@context": "https://schema.org", "@type": "WebSite", name: NAME, url: SITE + "/", description: "Free picture lessons about how everyday things work.", publisher: { "@type": "Organization", name: "Jitsuyo Learning Institute", alternateName: "実用学習研究所", url: SITE + "/" } };
+const org = { "@context": "https://schema.org", "@type": "WebSite", name: NAME, alternateName: ["Guess First", "aiaxislab.win"], url: SITE + "/", inLanguage: "en", description: "Free picture lessons: everyday science questions and Japanese juku-style math.", publisher: ORG };
 const list = (xs) => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: xs.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/learn/${x.s}/`, name: x.t })) });
-put("/", shell({ title: `${NAME} | How everyday things work, in ${all.length} picture lessons`, desc: `How do everyday things work? ${all.length} free picture lessons in the style of Japanese study guides, for curious readers around the world. No sign-up.`, path: "/", main: pages.home(units, all), cfg, ld: [org], scripts: ["lesson"] }));
-put("/lessons/", shell({ title: `All ${all.length} science lessons with diagrams | ${NAME}`, desc: `Electricity, magnets, heat, forces, light, sound, chemistry, Earth, space and the body: every free ${NAME} lesson in one list.`, path: "/lessons/", main: pages.lessonsIndex(units, all), cfg, ld: [list(all), crumbs([["Home", "/"], ["All lessons", "/lessons/"]])], scripts: ["lesson"] }));
-for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title}: how it works, in ${u.lessons.length} picture lessons | ${NAME}`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, key words and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
+put("/", shell({ title: `Everyday Science & Japanese Math | ${NAME}`, desc: `Start with an everyday question, guess, then see how it works. ${all.length} free science lessons and ${math.lessons.length} Japanese juku-style math lessons, all in pictures.`, path: "/", main: pages.home(units, all), cfg, ld: [org], scripts: ["lesson"] }));
+put("/lessons/", shell({ title: `${all.length} free science lessons with diagrams and quizzes`, desc: `Electricity, magnets, heat, forces, light, sound, chemistry, Earth, space and the body: every free ${NAME} lesson in one list.`, path: "/lessons/", main: pages.lessonsIndex(units, all), cfg, ld: [list(all), crumbs([["Home", "/"], ["All lessons", "/lessons/"]])], scripts: ["lesson"] }));
+for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title} explained: ${u.lessons.length} free lessons with diagrams`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, key words and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
 for (const x of all) put(`/learn/${x.s}/`, lessonPage(x, x.u, all, cfg, photos[x.s]?.html), { images: [`/og/${x.s}.png`, ...(photos[x.s] ? [`/photos/${photos[x.s].name}`] : [])], date: x.date || cfg.date });
 for (const [path, html, images] of math.pages(cfg)) put(path, html, { images, date: cfg.date });
-if (cfg.books) put("/books/", shell({ title: `Our books: role-play foreign languages | ${NAME}`, desc: "Kindle books by the makers of this site, with links to Amazon.com. Role-play foreign languages and more.", path: "/books/", main: books.page(), cfg, ld: [crumbs([["Home", "/"], ["Our books", "/books/"]])] }));
+if (cfg.books) put("/books/", shell({ title: "Our books: role-play foreign languages", desc: "Kindle books by the makers of this site, with links to Amazon.com. Role-play foreign languages and more.", path: "/books/", main: books.page(), cfg, ld: [crumbs([["Home", "/"], ["Our books", "/books/"]])] }));
 const words = pages.wordsPage(all);
-put("/words/", shell({ title: `Science key words in plain English | ${NAME}`, desc: `${words.n} science words explained in one short sentence each, with a link to a picture lesson.`, path: "/words/", main: words.html, cfg, ld: [crumbs([["Home", "/"], ["Key words", "/words/"]])] }));
-put("/quests/why-uchimizu/", shell({ title: `Why does splashing water cool a street? | ${NAME}`, desc: "A 5-minute interactive science story about uchimizu, the Japanese summer custom of sprinkling water, and how evaporation cools.", path: "/quests/why-uchimizu/", main: pages.quest, cfg, scripts: ["quest-engine", "uchimizu"] }));
-for (const [k, [t, d, html]] of Object.entries(pages.simple(units, all, cfg))) put("/" + k, shell({ title: `${t} | ${NAME}`, desc: d, path: "/" + k, main: `<section class="in doc">${html}</section>`, cfg, noindex: k === "404" }), { index: k !== "404" });
+put("/words/", shell({ title: `${words.n} science words in plain English`, desc: `${words.n} science words explained in one short sentence each, with a link to a picture lesson.`, path: "/words/", main: words.html, cfg, ld: [crumbs([["Home", "/"], ["Key words", "/words/"]])] }));
+put("/quests/why-uchimizu/", shell({ title: "Why does splashing water cool a street?", desc: "A 5-minute interactive science story about uchimizu, the Japanese summer custom of sprinkling water, and how evaporation cools.", path: "/quests/why-uchimizu/", main: pages.quest, cfg, scripts: ["quest-engine", "uchimizu"] }));
+for (const [k, [t, d, html]] of Object.entries(pages.simple(units, all, cfg))) put("/" + k, shell({ title: t, desc: d, path: "/" + k, main: `<section class="in doc">${html}</section>`, cfg, noindex: k === "404" }), { index: k !== "404" });
 
 writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -99,6 +99,19 @@ ${paths.map(([p, imgs, d]) => `<url><loc>${SITE}${p}</loc>${d ? `<lastmod>${d}</
 </urlset>
 `);
 if (adsClient) writeFileSync(join(out, "ads.txt"), `google.com, ${adsClient.replace("ca-", "")}, DIRECT, f08c47fec0942fa0\n`);
+
+// ---- 検索向けの点検 ----
+const heads = new Map();
+for (const [p] of paths) {
+  const s = readFileSync(p.endsWith("/") ? join(out, p, "index.html") : join(out, p + ".html"), "utf8"), bad = (m) => errors.push(`${p}: ${m}`);
+  const title = (s.match(/<title>(.*?)<\/title>/) || [])[1] || "", desc = (s.match(/name="description" content="([^"]*)"/) || [])[1] || "";
+  if (!title || title.length > 80) bad(`題名が無いか長い (${title.length})`);
+  if (!desc) bad("説明文が無い");
+  for (const v of [title, desc]) { if (heads.has(v)) bad(`題名か説明文が ${heads.get(v)} と同じ`); heads.set(v, p); }
+  if ((s.match(/<h1[ >]/g) || []).length !== 1) bad("h1 は1ページに1つにする");
+  if (!s.includes(`<link rel="canonical" href="${SITE}${p}">`)) bad("canonical が無いか違う");
+  for (const m of s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(m[1]); } catch { bad("構造化データが壊れている"); }
+}
 
 // ---- リンク切れの点検 ----
 const has = (p) => { const q = p.split(/[?#]/)[0]; return existsSync(join(out, q)) && (statSync(join(out, q)).isFile() || existsSync(join(out, q, "index.html"))) || existsSync(join(out, q + ".html")); };
