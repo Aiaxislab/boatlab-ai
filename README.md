@@ -37,6 +37,8 @@
 4. Cloudflare の SSL/TLS →「Edge Certificates」で「Always Use HTTPS」を有効にする。`http://` のままでも表示されてしまうのを `https://` にまとめる
 
 題名は「題名 | サイト名」が65文字を超えるとサイト名を自動で外します。`npm run build` は、題名と説明文の重複、h1 の数、canonical、構造化データの形も点検します。
+教材に `more: [URL, 題名, 一言]` を足すと、課の終わりに、ほかのコーナーの関係する課への案内が出ます（検索エンジンにもページ同士の関係が伝わります）。
+本の画像を足したら `node content/og.mjs books` で共有用の画像を作り直します。
 課の確認問題は [Education Q&A](https://developers.google.com/search/docs/appearance/structured-data/education-qa) の形で検索に伝えています。
 
 ### 本を紹介するページ

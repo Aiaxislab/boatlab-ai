@@ -7,7 +7,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NAME, esc } from "./page.mjs";
+import { NAME, SITE, ORG, esc } from "./page.mjs";
 
 // 1つの棚が1つのカテゴリー。ページでは「帯（カテゴリー名・シリーズ名・宣伝文）＋本」の区画が上から順に並ぶ
 //   別の種類の本を出すときは、下の配列に棚を1つ足す。本が無い棚は出ない
@@ -49,8 +49,12 @@ export function check() {
 const out = (b, cls, html, more = "") => `<a${cls} href="${esc(amazon(b))}" target="_blank" rel="noopener"${more}>${html}</a>`;
 const art = (b, alt) => cover(b) ? `<img src="/books/${cover(b)}" alt="${alt}" width="960" height="540" loading="lazy" decoding="async">` : `<div class="nocover" aria-hidden="true">${esc(b.t)}</div>`;
 // 画像とボタンの行き先は同じなので、読み上げと Tab 移動ではボタンだけを使う
-const card = (b) => `<li class="book" id="${b.id}">${out(b, "", art(b, ""), ' tabindex="-1" aria-hidden="true"')}
+const card = (b) => `<li class="book" id="${b.id}">${out(b, "", art(b, `Picture from the cover of ${esc(b.t)}`), ' tabindex="-1" aria-hidden="true"')}
 <div>${b.lang ? `<span>${esc(b.lang)}</span>` : ""}<h3>${esc(b.t)}</h3>${b.sub ? `<p class="bsub">${esc(b.sub)}</p>` : ""}<p>${esc(b.d)}</p>${out(b, ' class="btn"', b.asin || b.url ? "See the Kindle book on Amazon" : "Look for it on Amazon")}</div></li>`;
+
+// 検索向け：本の一覧と画像
+export const images = () => open().flatMap((s) => s.books).filter(cover).map((b) => `/books/${cover(b)}`);
+export const ld = () => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: open().flatMap((s) => s.books).map((b, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Book", name: b.t, url: `${SITE}/books/#${b.id}`, ...(cover(b) ? { image: `${SITE}/books/${cover(b)}` } : {}), description: b.d, inLanguage: "en", ...(b.lang ? { about: `Learning ${b.lang}` } : {}), bookFormat: "https://schema.org/EBook", author: ORG, publisher: ORG } })) });
 
 // 区画の一番上の帯
 const band = (s) => `<div class="band"><h2>${esc(s.title)}</h2>${s.series ? `<p class="series">${esc(s.series)}</p>` : ""}${s.hook ? `<p class="hook">${esc(s.hook)}</p>` : ""}<p>${esc(s.blurb)}</p>

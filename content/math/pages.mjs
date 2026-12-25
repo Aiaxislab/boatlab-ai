@@ -1,5 +1,5 @@
 // 算数（塾マス）のページの型と点検。1課 = 予想 → ポイント → 考え方 → 例題 → まとめ → 練習問題（全問に解き方つき）
-import { SITE, ORG, shell, crumbs, esc, guessBox, quizLd } from "../page.mjs";
+import { SITE, ORG, shell, crumbs, esc, guessBox, readMore, quizLd } from "../page.mjs";
 import lessons from "./lessons.mjs";
 import problems from "./problems.mjs";
 import { fig, card } from "./figs.mjs";
@@ -47,6 +47,7 @@ function lessonPage(x, cfg) {
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/math/">Math word problems</a></nav>
 <header class="lhead"><p class="no">Math ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for ages ${dash(x.ages)} and curious adults &middot; <a href="#practice">${problems[x.s].length} practice problems</a></p></header>
 ${mathBody(x)}
+${readMore(x.more)}
 <p class="stampbox"><button type="button" class="btn" data-stamp hidden>I can draw this one. Stamp it!</button></p>
 <nav class="pn" aria-label="Previous and next lesson">${prev ? `<a href="${url(prev)}"><small>Previous</small>${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="${url(next)}"><small>Next</small>${esc(next.t)}</a>` : "<span></span>"}</nav>
 <section><h2>More math lessons</h2><div class="lcards">${rel.map(mcard).join("")}</div></section>
@@ -65,6 +66,7 @@ const hub = () => `<section class="in wide">
 <p>If you have used <b>bar models</b> or <b>tape diagrams</b> at school, some of the pictures will look familiar. These lessons are our own, written for this site.</p>
 <h2>How to use the lessons</h2><ol><li>Make a guess before you read the explanation.</li><li>Follow the worked examples and find each number in the picture.</li><li>Solve the practice problems on paper. Every problem shows a suggested age.</li><li>Come back a week later and solve the ones you missed.</li></ol>
 <p>New to this? Lessons 1 to 4 need only whole-number arithmetic. Lessons 5 to 10 use speed, ratios and percents. Lesson 11 turns the pictures into algebra, and Lesson 12 mixes everything.</p>
+<h2>More math in pictures</h2><p><a href="/money/">Money Math</a> covers percentages, interest and loans. <a href="/calculus/">Calculus from Scratch</a> is a first look at derivatives and integrals, for adults and high school students.</p>
 </section>`;
 
 const sample = lessons.find((x) => x.s === "heads-and-legs-problems");

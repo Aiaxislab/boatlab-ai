@@ -96,6 +96,9 @@ export const japan = (t) => t ? `<aside class="japan"><h2>Japan notebook</h2><p>
 export const checkYourself = (qa) => `<section class="sec check"><h2>Check yourself</h2>${qa.map(([q, a], i) => `<details><summary>Q${i + 1}. ${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`;
 export const keyWords = (k) => `<section class="sec"><h2>Key words</h2><dl class="words">${k.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>`;
 
+// ほかのコーナーの関係する課への案内。教材に more: [URL, 題名, 一言] を足すと出る
+export const readMore = (m) => m ? `<section class="sec"><h2>Keep exploring</h2><a class="quest-banner" href="${m[0]}"><b>${esc(m[1])}</b><span>${esc(m[2])}</span></a></section>` : "";
+
 // 課の本文（公開ページと、確認用の一覧で共通）
 export function lessonBody(x, u, { photo } = {}) {
   let fig = 0;
@@ -123,6 +126,7 @@ export function lessonPage(x, u, all, cfg, photo) {
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/units/${u.id}/">Unit ${u.no}: ${esc(u.title)}</a></nav>
 <header class="lhead"><p class="no">${icon(u.icon)}Lesson ${x.no}</p><h1>${esc(x.t)}</h1><p class="meta">Suggested for ages ${x.l.replace("-", "&ndash;")} and curious adults &middot; about 5 minutes</p></header>
 ${lessonBody(x, u, { photo })}
+${readMore(x.more)}
 <p class="stampbox"><button type="button" class="btn" data-stamp hidden>I can explain this. Stamp it!</button></p>
 <nav class="pn" aria-label="Previous and next lesson">${prev ? `<a href="/learn/${prev.s}/"><small>Previous</small>${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="/learn/${next.s}/"><small>Next</small>${esc(next.t)}</a>` : "<span></span>"}</nav>
 <section><h2>More from ${esc(u.title)}</h2><div class="lcards">${rel.map(lcard).join("")}</div></section>

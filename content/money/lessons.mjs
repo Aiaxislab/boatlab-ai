@@ -11,7 +11,7 @@ const cols = (rows, o = {}) => { const x = o.x || 30, w = o.w || 420, y = o.y ||
 const PAY = 1199.1010503; const owed = (m) => 200000 * 1.005 ** m - (PAY * (1.005 ** m - 1)) / 0.005;
 
 export default [
-{ s: "how-to-calculate-a-percentage", t: "How do you calculate a percentage?", d: "One bar answers every percentage question: find the part, the percent or the whole. With tips, tax and a shortcut you can do in your head.",
+{ s: "how-to-calculate-a-percentage", more: ["/math/mixture-and-percent-problems/", "Mixture & Percent Problems", "Practice percentages with juku-style word problems from Japan, solved with pictures."], t: "How do you calculate a percentage?", d: "One bar answers every percentage question: find the part, the percent or the whole. With tips, tax and a shortcut you can do in your head.",
   g: ["Which is bigger: 8% of 50, or 50% of 8?", ["8% of 50", "50% of 8", "They are the same"], 2, "Both are 4. Percent means \"out of 100\", so each one is 8 × 50 ÷ 100. When one looks hard, flip it."],
   big: "Percent means \"out of 100\". Divide by 100 to find 1%, then multiply.",
   fig: () => T(240, 28, "A bill of $40, drawn as one bar", { b: 1 }) + strip(40, 62, 400, 52, [[0.1, "$4", C.yel], [0.1, "$4", C.yel], [0.8, "the other 80%", C.sky]]) + [[0, "0%", "$0"], [0.1, "10%", "$4"], [0.2, "20%", "$8"], [0.5, "50%", "$20"], [1, "100%", "$40"]].map(([k, p, d]) => L(40 + 400 * k, 114, 40 + 400 * k, 124, C.ink, 2) + T(40 + 400 * k, 142, p, { s: 14, b: 1 }) + T(40 + 400 * k, 161, d, { s: 14, c: C.red, b: 1 })).join("") + flow(192, ["÷ 100|gives 1%", "× 20|gives 20%", "$40 ÷ 100 × 20|= $8"], { h: 56 }),
@@ -66,7 +66,7 @@ export default [
   q: [["A rate falls from 10% to 8%. How many percentage points is that?", "2 percentage points."], ["The same fall in percent?", "20%, because 2 ÷ 10 = 0.2."], ["How big is 50 basis points?", "0.5 percentage points."]],
   k: [["percentage point", "the unit for the gap between two percentages"], ["relative change", "the change compared with the starting value"]] },
 
-{ s: "how-compound-interest-works", t: "How does compound interest work?", d: "Interest earns interest, and a gentle line turns into a steep curve. Slide through 40 years and compare simple and compound interest.",
+{ s: "how-compound-interest-works", more: ["/calculus/what-is-e/", "What is e, and why is 2.718 so special?", "What happens when interest is added more and more often?"], t: "How does compound interest work?", d: "Interest earns interest, and a gentle line turns into a steep curve. Slide through 40 years and compare simple and compound interest.",
   g: ["$1,000 grows 5% a year, and the interest stays in. After 30 years, about how much is there?", ["$1,500", "$2,500", "$4,300"], 2, "Adding $50 a year gives $2,500. But each year's 5% is taken of a bigger amount, so it reaches about $4,322."],
   big: "Compound interest is interest on interest. Each year multiplies the total by the same number.",
   fig: () => cols([["start", 100, "$100", C.sky], ["year 1", 110, "$110", C.sky], ["year 2", 121, "$121", C.sky], ["year 3", 133.1, "$133.10", C.sky]], { y: 206 }) + [[1, 10], [2, 21], [3, 33.1]].map(([i, k]) => R(50.1 + 105 * i, 106 - k, 64.8, k, C.yel, C.ink, 0, 2)).join("") + L(40, 106, 446, 106, C.mut, 1.5, 1) + T(240, 252, "+$10, then +$11, then +$12.10", { b: 1, c: C.red }) + T(240, 273, "10% each year, of a growing amount", { s: 14 }) + T(240, 24, "$100 growing 10% a year", { b: 1 }),

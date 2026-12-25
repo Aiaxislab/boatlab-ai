@@ -85,18 +85,19 @@ for (const x of all) writeFileSync(join(out, "thumbs", x.s + ".svg"), `<svg xmln
 for (const x of math.lessons) writeFileSync(join(out, "thumbs", `math-${x.s}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${math.card(x.fig)}</svg>`);
 for (const c of courses) for (const x of c.lessons) writeFileSync(join(out, "thumbs", `${c.id}-${x.s}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><rect width="480" height="280" fill="#fff"/>${x.fig()}</svg>`);
 
-const org = { "@context": "https://schema.org", "@type": "WebSite", name: NAME, alternateName: ["Journey to Why", "aiaxislab.win"], url: SITE + "/", inLanguage: "en", description: "Free picture lessons: everyday science questions and Japanese juku-style math.", publisher: ORG };
+const org = { "@context": "https://schema.org", "@type": "WebSite", name: NAME, alternateName: ["Journey to Why", "aiaxislab.win"], url: SITE + "/", inLanguage: "en", description: "Free picture lessons: everyday science, Japanese juku-style word problems, money math and calculus.", publisher: ORG };
 const list = (xs) => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: xs.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/learn/${x.s}/`, name: x.t })) });
-put("/", shell({ title: `Everyday Science & Japanese Math | ${NAME}`, desc: `Start with an everyday question, guess, then see how it works. ${all.length} free science lessons and ${math.lessons.length} Japanese juku-style math lessons, all in pictures.`, path: "/", main: pages.home(units, all), cfg, ld: [org], scripts: ["lesson"] }));
+put("/", shell({ title: `Everyday Science & Japanese Math | ${NAME}`, desc: `Guess first, then see how it works. ${all.length} free science lessons in pictures, plus Japanese juku-style word problems, money math and calculus. No sign-up.`, path: "/", main: pages.home(units, all), cfg, ld: [org], scripts: ["lesson"] }));
 put("/lessons/", shell({ title: `${all.length} free science lessons with diagrams and quizzes`, desc: `Electricity, magnets, heat, forces, light, sound, chemistry, Earth, space and the body: every free ${NAME} lesson in one list.`, path: "/lessons/", main: pages.lessonsIndex(units, all), cfg, ld: [list(all), crumbs([["Home", "/"], ["All lessons", "/lessons/"]])], scripts: ["lesson"] }));
 for (const u of units) put(`/units/${u.id}/`, shell({ title: `${u.title} explained: ${u.lessons.length} free lessons with diagrams`, desc: `${u.blurb} ${u.lessons.length} free lessons with diagrams, key words and quizzes.`, path: `/units/${u.id}/`, main: pages.unitPage(u, units), cfg, ld: [list(u.lessons), crumbs([["Home", "/"], ["All lessons", "/lessons/"], [u.title, `/units/${u.id}/`]])], og: `/og/${u.lessons[0].s}.png`, scripts: ["lesson"] }));
 for (const x of all) put(`/learn/${x.s}/`, lessonPage(x, x.u, all, cfg, photos[x.s]?.html), { images: [`/og/${x.s}.png`, ...(photos[x.s] ? [`/photos/${photos[x.s].name}`] : [])], date: x.date || cfg.date });
 for (const [path, html, images] of math.pages(cfg)) put(path, html, { images, date: cfg.date });
 for (const [path, html, images, date] of courses.flatMap((c) => c.pages(cfg))) put(path, html, { images, date });
-if (cfg.books) put("/books/", shell({ title: "Our Books: learn a foreign language by role-playing with AI", desc: "Kindle books by the makers of this site, with links to Amazon.com. Role-play everyday scenes with a generative AI in Japanese, Spanish, Korean and Italian.", path: "/books/", main: books.page(), cfg, ld: [crumbs([["Home", "/"], ["Our Books", "/books/"]])] }));
+if (cfg.books) put("/books/", shell({ title: "Our Books: learn a foreign language by role-playing with AI", desc: "Kindle books by the makers of this site, with links to Amazon.com. Role-play everyday scenes with a generative AI in Japanese, Spanish, Korean and Italian.", path: "/books/", main: books.page(), cfg, og: "/og/books.png", ld: [books.ld(), crumbs([["Home", "/"], ["Our Books", "/books/"]])] }), { images: ["/og/books.png", ...books.images()] });
 const words = pages.wordsPage(all);
 put("/words/", shell({ title: `${words.n} science words in plain English`, desc: `${words.n} science words explained in one short sentence each, with a link to a picture lesson.`, path: "/words/", main: words.html, cfg, ld: [crumbs([["Home", "/"], ["Key words", "/words/"]])] }));
-put("/quests/why-uchimizu/", shell({ title: "Why does splashing water cool a street?", desc: "A 5-minute interactive science story about uchimizu, the Japanese summer custom of sprinkling water, and how evaporation cools.", path: "/quests/why-uchimizu/", main: pages.quest, cfg, scripts: ["quest-engine", "uchimizu"] }));
+const quest = ["Why does splashing water cool a street?", "A 5-minute interactive science story about uchimizu, the Japanese summer custom of sprinkling water, and how evaporation cools.", "/quests/why-uchimizu/"];
+put(quest[2], shell({ title: quest[0], desc: quest[1], path: quest[2], main: pages.quest, cfg, og: "/og/why-sweat-cools-you.png", ld: pages.questLd(...quest, cfg.date), scripts: ["quest-engine", "uchimizu"] }));
 for (const [k, [t, d, html]] of Object.entries(pages.simple(units, all, cfg))) put("/" + k, shell({ title: t, desc: d, path: "/" + k, main: `<section class="in doc">${html}</section>`, cfg, noindex: k === "404" }), { index: k !== "404" });
 
 writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
@@ -112,7 +113,7 @@ for (const [p] of paths) {
   const s = readFileSync(p.endsWith("/") ? join(out, p, "index.html") : join(out, p + ".html"), "utf8"), bad = (m) => errors.push(`${p}: ${m}`);
   const title = (s.match(/<title>(.*?)<\/title>/) || [])[1] || "", desc = (s.match(/name="description" content="([^"]*)"/) || [])[1] || "";
   if (!title || title.length > 80) bad(`題名が無いか長い (${title.length})`);
-  if (!desc) bad("説明文が無い");
+  if (!desc || desc.length > 175) bad(`説明文が無いか長い (${desc.length})`);
   for (const v of [title, desc]) { if (heads.has(v)) bad(`題名か説明文が ${heads.get(v)} と同じ`); heads.set(v, p); }
   if ((s.match(/<h1[ >]/g) || []).length !== 1) bad("h1 は1ページに1つにする");
   if ((s.match(/class="ad-zone"/g) || []).length > 1 || /ad-zone|adsbygoogle/.test(s.slice(s.indexOf("<main"), s.indexOf("</main>")))) bad("広告ゾーンは main の外に1つだけにする");
