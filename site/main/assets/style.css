@@ -142,6 +142,6 @@ figcaption{font-size:14px;line-height:1.55;color:var(--muted);padding-top:10px}f
 .mathcards{margin-top:28px}.clues{min-width:560px}
 :focus-visible{outline:3px solid var(--water);outline-offset:2px}
 @media(max-width:760px){.hero .two{grid-template-columns:minmax(0,1fr)}.top nav a{margin:0 14px 0 0;display:inline-block;padding:6px 0}.words div{grid-template-columns:minmax(0,1fr)}.point{font-size:18px}figure{padding:6px;margin-left:-8px;margin-right:-8px}figcaption{padding:8px 6px 4px}}
-@media(max-width:760px){.booktab{order:1;font-size:15px;padding:10px 14px;margin:0}.top nav{order:2;width:100%}.top .brand{flex:1;min-width:0}}@media(max-width:480px){.brand{font-size:17px;gap:8px}.top nav a{margin-right:10px;font-size:13px}}@media(max-width:379px){.brand{font-size:15px}.brand small{font-size:10px}.booktab{padding:10px 12px;font-size:14px}}
+@media(max-width:960px){.top nav a{margin:0 14px 0 0}.booktab{order:1;font-size:15px;padding:10px 14px;margin:0}.top nav{order:2;width:100%}.top .brand{flex:1;min-width:0}}@media(max-width:480px){.brand{font-size:17px;gap:8px}.top nav a{margin-right:10px;font-size:13px}}@media(max-width:379px){.brand{font-size:15px}.brand small{font-size:10px}.booktab{padding:10px 12px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.top,footer nav,.pn,.stampbox,.sheet,.ad-zone,.crumb,.skip{display:none!important}body{background:#fff;font-size:12pt}figure,.mech li,.guessbox,.prob>li{break-inside:avoid}}

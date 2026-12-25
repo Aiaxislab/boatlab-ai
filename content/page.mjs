@@ -29,7 +29,7 @@ const headTitle = (t) => { const s = `${t} | ${NAME}`; return t.includes(NAME) |
 
 // 広告ゾーンは1ページに1か所。学びの内容（main）がすべて終わったあと、フッターの前にだけ置く。
 // 画面を操作するクエスト、案内・規約・問い合わせ、本のページには置かない
-const hasAdZone = (path) => path === "/" || /^\/(learn|units|lessons|words|math|calculus)\//.test(path);
+const hasAdZone = (path) => path === "/" || /^\/(learn|units|lessons|words|math|money|calculus)\//.test(path);
 
 export function shell({ title, desc, path, main, cfg, ld = [], og, scripts = [], noindex }) {
   const url = SITE + path, img = SITE + (og || "/og/home.png");
@@ -57,7 +57,7 @@ ${ld.map(json).join("\n")}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="/"><img src="/favicon.svg" alt="" width="36" height="36"><span>${NAME}<small>${TAGLINE}</small></span></a>
-  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/calculus/">Calculus</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>${cfg.books ? `
+  <nav aria-label="Main"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/money/">Money</a><a href="/calculus/">Calculus</a><a href="/words/">Key words</a><a href="/parents">Parents &amp; teachers</a></nav>${cfg.books ? `
   <a class="booktab" href="/books/">Our Books</a>` : ""}
 </div></header>
 <main id="main">
@@ -65,7 +65,7 @@ ${main}
 </main>
 ${hasAdZone(path) ? `<aside class="ad-zone" aria-label="Advertisements" hidden></aside>
 ` : ""}<footer><div class="in">
-  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/calculus/">Calculus</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our Books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
+  <nav aria-label="Footer"><a href="/lessons/">Science</a><a href="/math/">Math</a><a href="/money/">Money</a><a href="/calculus/">Calculus</a><a href="/words/">Key words</a><a href="/about">About</a><a href="/parents">Parents &amp; teachers</a>${cfg.books ? `<a href="/books/">Our Books</a>` : ""}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
   <p class="note">For general reference only. The pages are made with the help of AI and may contain mistakes, so please check anything important with another source. <a href="/terms">Terms of use</a></p>
   <p>&copy; Jitsuyo Learning Institute</p>
 </div></footer>

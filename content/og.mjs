@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 import { NAME, TAGLINE } from "./page.mjs";
 import { ogJobs } from "./math/pages.mjs";
-import { ogJobs as calculusJobs } from "./calculus/pages.mjs";
+import courses from "./courses.mjs";
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, "../site/main/og"), only = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -15,7 +15,7 @@ const units = [];
 for (const f of readdirSync(join(here, "units")).sort()) units.push((await import(pathToFileURL(join(here, "units", f)))).default);
 const jobs = units.flatMap((u, i) => u.lessons.map((x, k) => [x.s, x.t, `Lesson ${i + 1}-${k + 1}  ${u.title}`, x.fig()]));
 jobs.push(["home", "Everyday science and Japanese-style math, in pictures", TAGLINE, units[2].lessons.find((x) => x.s === "why-metal-feels-cold").fig()]);
-jobs.push(...ogJobs, ...calculusJobs);
+jobs.push(...ogJobs, ...courses.flatMap((c) => c.ogJobs));
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [s, t, sub, fig] of jobs) {
