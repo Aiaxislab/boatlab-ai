@@ -1,7 +1,7 @@
 // 課のほかのページの中身
 import { NAME, esc, icon, lcard, guessBox } from "./page.mjs";
 import * as math from "./math/pages.mjs";
-import * as calculus from "./calculus/pages.mjs";
+import courses from "./courses.mjs";
 import * as books from "./books.mjs";
 
 // トップの問いに付ける絵（引き出しの中の金属と木のスプーン。答えは見せない）
@@ -27,7 +27,7 @@ export function home(units, all) {
 <section class="in wide" id="science"><h2>Everyday questions, explained</h2>${cards("why-the-sky-is-blue", "what-causes-lightning", "why-you-stay-in-a-roller-coaster-loop", "why-you-lurch-when-a-bus-stops", "why-leaves-change-color", "why-salt-melts-ice", "how-hurricanes-get-power", "do-heavy-things-fall-faster")}
 <p><a class="btn" href="/lessons/">See all ${all.length} science lessons</a></p></section>
 ${math.homeSection()}
-${calculus.homeSection()}
+${courses.map((c) => c.homeSection()).join("\n")}
 ${books.homeSection()}
 <section class="in wide"><h2>How a lesson works</h2>
   <ol class="how"><li><b>Guess</b>Pick an answer before you know it. A wrong guess is a fine start.</li><li><b>See</b>Study the diagram and the key point.</li><li><b>Explain</b>Hide the key words with the red sheet, a trick from Japanese study guides, and say it yourself.</li></ol>
@@ -87,7 +87,7 @@ export const simple = (units, all, cfg) => ({
 <h2>Where it fits at school</h2><p>Countries teach these topics in different years and under different names, so match a unit by its topic, not by a school year. The ages on each lesson are only a suggestion.</p>
 <div class="scroll"><table><thead><tr><th>Unit</th><th>Subject and topics</th></tr></thead><tbody>${units.map((u) => `<tr><td><a href="/units/${u.id}/">${esc(u.title)}</a></td><td>${esc(u.topics)}</td></tr>`).join("")}</tbody></table></div>
 ${math.parentsSection()}
-${calculus.parentsSection()}
+${courses.map((c) => c.parentsSection()).join("\n")}
 <h2>Privacy</h2><p>No accounts and no names. Stamps are saved only in your own browser. See the <a href="/privacy">privacy policy</a>.</p>`],
   privacy: ["Privacy policy", `What ${NAME} does and does not collect.`, `<h1>Privacy policy</h1>
 <p>This site is run by Jitsuyo Learning Institute (実用学習研究所). Adults and children read it, and we treat the whole site as directed to children. It has no accounts, and it does not ask for names, ages, photos or addresses.</p>
@@ -102,7 +102,7 @@ ${cfg.books ? `<p>The page <a href="/books/">Our Books</a> advertises books by t
 <p class="muted">Updated: December 2026</p>`],
   terms: ["Terms of use", `Terms of use for ${NAME}.`, `<h1>Terms of use</h1>
 <p>By using this site you agree to these terms.</p>
-<h2>For reading and learning</h2><p>The lessons explain ideas. They are general reference. They are not instructions for doing, repairing or building anything, and they are not professional, safety or medical advice. In an emergency, or for safety rules, follow your local authorities and emergency services. How you use the information is your own choice and responsibility. For children, that choice belongs to a parent or guardian.</p>
+<h2>For reading and learning</h2><p>The lessons explain ideas. They are general reference. They are not instructions for doing, repairing or building anything, and they are not professional, financial, safety or medical advice. In an emergency, or for safety rules, follow your local authorities and emergency services. How you use the information is your own choice and responsibility. For children, that choice belongs to a parent or guardian.</p>
 <h2>No guarantees</h2><p>The content is made with the help of AI. We try to be accurate, but it may contain mistakes. The site is provided as it is, and we make no promise that it is correct, complete, up to date or suitable for a particular purpose. Please check anything important with another source. Diagrams and interactive models are simplified models, not real measurements. To the extent the law allows, we are not liable for loss, injury or damage that comes from using the site or relying on it. Nothing here limits liability that the law does not allow us to limit.</p>
 <h2>Links and names</h2><p>Some pages link to other websites. We do not control them and are not responsible for them. Product, company and place names belong to their owners. We mention them only to explain something, and they do not mean that the owners support this site.</p>
 <h2>Content</h2><p>You may use and print the lessons at home and in your own classroom. Please do not republish or sell them without permission. If you think something here uses your work without permission, please <a href="/contact">tell us</a> and we will look into it.</p>
