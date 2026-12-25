@@ -1,5 +1,5 @@
 // 課のほかのページの中身
-import { NAME, esc, icon, lcard, guessBox } from "./page.mjs";
+import { NAME, SITE, ORG, crumbs, esc, icon, lcard, guessBox } from "./page.mjs";
 import * as math from "./math/pages.mjs";
 import courses from "./courses.mjs";
 import * as books from "./books.mjs";
@@ -22,7 +22,7 @@ export function home(units, all) {
 </div></section>
 <section class="in wide"><h2>For parents and teachers: what this site is for</h2>
 <div class="ways aims"><div><h3>Science: from &ldquo;why?&rdquo; to &ldquo;I get it&rdquo;</h3><p>Every lesson begins with something kids already see around them, like a bus that stops or a straw in a glass. We want that small question to grow into real understanding, and then into the next question.</p><p><a href="/lessons/">${all.length} science lessons</a></p></div>
-<div><h3>Math: juku-style problems from Japan</h3><p>These are the word problems students in Japan meet in after-school classes called juku. They feel like brain teasers, and you solve them by drawing a picture.</p><p><a href="/math/">${math.lessons.length} math lessons</a></p></div></div>
+<div><h3>Math: juku-style problems from Japan</h3><p>These are the word problems students in Japan meet in after-school classes called juku. They feel like brain teasers, and you solve them by drawing a picture.</p><p><a href="/math/">${math.lessons.length} math lessons</a>${courses.map((c) => ` &middot; <a href="/${c.id}/">${c.name}</a>`).join("")}</p></div></div>
 <p>The lessons cover common school topics, with quiz answers on the page. See <a href="/parents">how to use them at home or in class</a>.</p></section>
 <section class="in wide" id="science"><h2>Everyday questions, explained</h2>${cards("why-the-sky-is-blue", "what-causes-lightning", "why-you-stay-in-a-roller-coaster-loop", "why-you-lurch-when-a-bus-stops", "why-leaves-change-color", "why-salt-melts-ice", "how-hurricanes-get-power", "do-heavy-things-fall-faster")}
 <p><a class="btn" href="/lessons/">See all ${all.length} science lessons</a></p></section>
@@ -59,7 +59,11 @@ export function wordsPage(all) {
   return { n: list.length, html: `<section class="in"><h1>Key words</h1><p class="lead">${list.length} science words in plain English. Each one links to the lesson that explains it.</p><dl class="words big">${list.map((e) => `<div><dt>${esc(e.w)}</dt><dd>${esc(e.d)}. ${e.x.map((x) => `<a href="/learn/${x.s}/">${esc(x.t)}</a>`).join(" &middot; ")}</dd></div>`).join("")}</dl></section>` };
 }
 
+// 打ち水のクエスト。検索向けの構造化データつき
+export const questLd = (title, desc, path, date) => [{ "@context": "https://schema.org", "@type": "LearningResource", name: title, description: desc, url: SITE + path, image: `${SITE}/og/why-sweat-cools-you.png`, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Interactive story", typicalAgeRange: "9-14", about: "Evaporation", publisher: ORG, datePublished: date }, crumbs([["Home", "/"], [title, path]])];
+
 export const quest = `<section class="in quest">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a></nav>
   <p class="eyebrow">Interactive quest &middot; Water &amp; heat &middot; about 5 minutes</p>
   <h1>Why does splashing water cool a street?</h1>
   <p class="lead">In Japan, people sprinkle water outside their doors on hot summer days. It is called <b>uchimizu</b>. Does it really work?</p>
@@ -75,7 +79,7 @@ export const quest = `<section class="in quest">
 
 export const simple = (units, all, cfg) => ({
   about: ["About", `Who makes ${NAME}, and how the lessons are made.`, `<h1>About</h1>
-<p>${NAME} is a free collection of picture lessons about how everyday things work. The idea is simple: explore, understand why, and enjoy learning. It is for anyone who is curious, adults included, and we suggest it for students of about 9 to 14, wherever they go to school. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
+<p>${NAME} is a free collection of picture lessons about how everyday things work. There is math as well: Japanese-style word problems, the math of money, and a first look at calculus. The idea is simple: explore, understand why, and enjoy learning. It is for anyone who is curious, adults included, and we suggest it for students of about 9 to 14, wherever they go to school. The layout is inspired by Japanese study guides: one question per lesson, a labeled diagram, a key point, and key words you can hide with a red sheet.</p>
 <h2>Who makes it</h2><p>It is run by <b>Jitsuyo Learning Institute</b> (実用学習研究所), a small independent project in Japan.</p>
 <h2>Made for readers around the world</h2><p>The lessons use metric units and plain English, and they are not tied to one country's school system. Things that differ from place to place, such as the voltage at home, are described as examples. The Japan notebook adds a small story from where the site is made.</p>
 <h2>How the lessons are made</h2><p>The text and diagrams are created with the help of AI, and the operator looks them over. Pictures that look like photos are AI-generated and labeled. Diagrams are simplified and usually not to scale. No outside expert has checked the lessons, so treat them as general reference: they may contain mistakes.</p>

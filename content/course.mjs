@@ -1,6 +1,6 @@
 // 絵で学ぶ数学シリーズ（微分積分・お金の数学）で共通の、ページの型と点検。シリーズごとの中身は <名前>/lessons.mjs と <名前>/pages.mjs
 // 1課 = 予想 → ポイント → 図 → しくみ → 動かせる図 → 記号の読み方 → 数字で確かめる → かんちがい → 使われる場面 → 確認
-import { SITE, ORG, shell, crumbs, esc, rich, plain, svg, guessBox, talk, japan, checkYourself, keyWords, quizLd } from "./page.mjs";
+import { SITE, ORG, shell, crumbs, esc, rich, plain, svg, guessBox, talk, japan, checkYourself, keyWords, readMore, quizLd } from "./page.mjs";
 import { badSums } from "./math/pages.mjs";
 import { nextBook } from "./books.mjs";
 
@@ -23,7 +23,7 @@ ${talk(x.mix)}
 <section class="sec"><h2>Where you meet it</h2><p>${esc(x.life)}</p></section>
 ${japan(x.jp)}
 ${checkYourself(x.q)}
-${keyWords(x.k)}${c.note ? `\n<p class="muted">${esc(c.note)}</p>` : ""}${c.shelf ? "\n" + nextBook(c.shelf) : ""}`;
+${keyWords(x.k)}${x.more ? "\n" + readMore(x.more) : ""}${c.note ? `\n<p class="muted">${esc(c.note)}</p>` : ""}${c.shelf ? "\n" + nextBook(c.shelf) : ""}`;
 }
 
 // c = { id（URL と図の名前）, name（シリーズ名）, short（短い名前）, about, age, meta, lessons, widgets, date, symTitle, symClass, shelf（本の棚）, note（課の最後の但し書き）,
@@ -82,5 +82,5 @@ ${c.after}${c.shelf ? "\n" + nextBook(c.shelf) : ""}
     ...lessons.map((x) => [url(x), lessonPage(x, cfg), [`/og/${c.id}-${x.s}.png`], c.date]),
   ];
   const ogJobs = [...lessons.map((x) => [`${c.id}-${x.s}`, x.t, `${c.name}  ${x.no}`, x.fig()]), [c.id, c.h1, `${lessons.length} free lessons`, lessons[c.ogFig].fig()]];
-  return { id: c.id, lessons, homeSection, parentsSection: () => c.parents, check, pages, ogJobs };
+  return { id: c.id, name: c.name, lessons, homeSection, parentsSection: () => c.parents, check, pages, ogJobs };
 }

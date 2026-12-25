@@ -46,7 +46,7 @@ export default {
   q: [["Which way of moving heat works in a vacuum?", "Radiation."], ["Why are houses in hot, sunny places often painted white?", "White reflects sunlight, so less turns into heat."], ["What kind of light does your body give off?", "Infrared."]],
   k: [["radiation", "energy that spreads out as light or other waves"], ["infrared", "light just beyond red that eyes cannot see"]] },
 
-{ s: "why-sweat-cools-you", t: "Why does sweat cool you down?", l: "9-11", d: "Evaporation steals heat. Learn how sweat, wet towels and Japan's uchimizu all use the same trick.",
+{ s: "why-sweat-cools-you", more: ["/quests/why-uchimizu/", "Why does splashing water cool a street?", "The same idea in a 5-minute interactive story about uchimizu, a summer custom in Japan."], t: "Why does sweat cool you down?", l: "9-11", d: "Evaporation steals heat. Learn how sweat, wet towels and Japan's uchimizu all use the same trick.",
   g: ["On which day does sweat cool you best?", ["Hot and dry", "Hot and sticky", "Both the same"], 0, "In dry air sweat evaporates quickly. In humid air it mostly stays on your skin."],
   big: "To turn into vapor, water must take in energy. It takes it from your skin.",
   fig: () => bg(C.sky) + R(0, 190, 480, 90, C.sand, C.ink) + T(240, 250, "warm skin", { b: 1 }) + P("M120 190Q240 120 360 190z", C.ice, C.blue) + dots(165, 160, 150, 26, 9, 2, 6, C.blue, .4) + [[180, 145, 150, 60], [240, 140, 240, 45], [300, 145, 335, 65]].map(([a, b, c, d]) => A(a, b, c, d, C.red, 3) + O(c, d - 10, 6, C.blue)).join("") + T(240, 22, "fastest molecules escape", { s: 14, b: 1 }) + [150, 200, 280, 330].map((x) => A(x, 228, x, 196, C.org, 4)).join("") + TL(372, 160, "drop of|sweat", { s: 14 }) + TR(125, 235, "heat goes up", { s: 14 }),

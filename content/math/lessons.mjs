@@ -257,7 +257,7 @@ export default [
     ],
   },
   {
-    s: "mixture-and-percent-problems",
+    s: "mixture-and-percent-problems", more: ["/money/how-to-calculate-a-percentage/", "How do you calculate a percentage?", "One bar for every percentage question, with tips, tax and discounts."],
     t: "Mixture & Percent Problems",
     kanji: "食塩水算",
     romaji: "Shokuensui-zan",
@@ -321,7 +321,7 @@ export default [
     ],
   },
   {
-    s: "from-diagrams-to-algebra",
+    s: "from-diagrams-to-algebra", more: ["/calculus/what-is-calculus/", "What is calculus, in plain English?", "Comfortable with x? See the two big questions that calculus asks."],
     t: "From Diagrams to Algebra",
     kanji: "図から方程式へ",
     romaji: "Zu kara hōteishiki e",
