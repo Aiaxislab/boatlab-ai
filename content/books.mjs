@@ -22,6 +22,7 @@ export const shelves = [
     { id: "spanish", asin: "", url: "https://a.co/d/0hDH6gUZ", t: "Roleplay Spanish with Generative AI: Travel, Culture & Work Edition", sub: "Just Paste the Prompt and Speak Spanish with AI in 43 Scenes", lang: "Spanish", d: "Ready-to-use roleplay prompts for 43 scenes, with partners such as a taco cook, a new neighbor and a business client. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Spanish." },
     { id: "korean", asin: "", url: "https://a.co/d/04TV7i3z", t: "Roleplay Korean with Generative AI: Travel, K-Culture, Life & Work Edition", sub: "Just Paste the Prompt and Speak Korean with AI in 45 Scenes", lang: "Korean", d: "Ready-to-use roleplay prompts for 45 scenes, from Korean barbecue and an idol fan event to neighbors and the office. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Korean." },
     { id: "italian", asin: "", url: "https://a.co/d/0izbmVKA", t: "Roleplay Italian with Generative AI: Travel, Culture, Life & Work Edition", sub: "Just Paste the Prompt and Speak Italian with AI in 45 Scenes", lang: "Italian", d: "Ready-to-use roleplay prompts for 45 scenes, with partners such as a barista in Rome, a pizza maker in Naples and an Italian client. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking Italian." },
+    { id: "french", asin: "", url: "https://a.co/d/0eGFOPvb", t: "Roleplay French with Generative AI: Travel, Culture, Life & Work Edition", sub: "Just Paste the Prompt and Speak French with AI in 45 Scenes in France and Quebec", lang: "French", d: "Ready-to-use roleplay prompts for 45 scenes in France and Quebec, about travel, culture, daily life and work. Paste a prompt into ChatGPT Voice or another generative AI and practice speaking French." },
   ] },
   // 微分積分の本。発売したら books に1冊足す（id, url か asin, t, d）。この棚と、微分積分の課と一覧の「続きは本で」が自動で出る
   { id: "calculus", title: "Math for Grown-Ups", blurb: "The full path through calculus for adults who are starting again, step by step.", color: "#5b4a86", books: [] },
@@ -53,6 +54,7 @@ const card = (b) => `<li class="book" id="${b.id}">${out(b, "", art(b, `Picture 
 <div>${b.lang ? `<span>${esc(b.lang)}</span>` : ""}<h3>${esc(b.t)}</h3>${b.sub ? `<p class="bsub">${esc(b.sub)}</p>` : ""}<p>${esc(b.d)}</p>${out(b, ' class="btn"', b.asin || b.url ? "See the Kindle book on Amazon" : "Look for it on Amazon")}</div></li>`;
 
 // 検索向け：本の一覧と画像
+export const languages = () => new Intl.ListFormat("en-US").format(shelves[0].books.map((b) => b.lang));
 export const images = () => open().flatMap((s) => s.books).filter(cover).map((b) => `/books/${cover(b)}`);
 export const ld = () => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: open().flatMap((s) => s.books).map((b, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Book", name: b.t, url: `${SITE}/books/#${b.id}`, ...(cover(b) ? { image: `${SITE}/books/${cover(b)}` } : {}), description: b.d, inLanguage: "en", ...(b.lang ? { about: `Learning ${b.lang}` } : {}), bookFormat: "https://schema.org/EBook", author: ORG, publisher: ORG } })) });
 
@@ -72,5 +74,5 @@ ${out(b, ' class="btn"', "See the book on Amazon")}<p><a href="/books/#${shelf}"
 
 // トップページの本の案内。宣伝だと分かるように囲み、先に /books/ を開く
 export const homeSection = () => any() ? `<section class="in wide" id="books"><div class="bookband"><p class="adtag">Advertisement for our own books</p><h2>${esc(open()[0].title)}: ${esc(open()[0].series || "our books")}</h2><p><b>${esc(open()[0].hook || open()[0].blurb)}</b></p><p>Books by the makers of this site, for grown-ups to look at.</p>
-<div class="bookrow">${open()[0].books.slice(0, 4).map((b) => `<a href="/books/#${b.id}">${art(b, "")}<b>${esc(b.lang || b.t)}</b></a>`).join("")}</div>
+<div class="bookrow">${open()[0].books.map((b) => `<a href="/books/#${b.id}">${art(b, "")}<b>${esc(b.lang || b.t)}</b></a>`).join("")}</div>
 <a class="btn" href="/books/">See Our Books</a></div></section>` : "";
